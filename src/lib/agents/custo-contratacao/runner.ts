@@ -123,7 +123,7 @@ function generateCphGaugeSvg(cph: number, setor: string): string {
     <g>
       <rect x="${badgeX.toFixed(1)}" y="8" width="${badgeW}" height="${badgeH}" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
       <text x="${(badgeX + badgeW / 2).toFixed(1)}" y="26" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">
-        <tspan fill="#38bdf8">📍 CpH: ${brl(cph)}</tspan> • ${phases[activeIndex].title}
+        <tspan fill="#38bdf8">● CpH: ${brl(cph)}</tspan> • ${phases[activeIndex].title}
       </text>
       <!-- Seta indicadora apontando para o centro da fase sem cobrir a barra -->
       <path d="M ${(pinX - 7).toFixed(1)} 36 L ${(pinX + 7).toFixed(1)} 36 L ${pinX.toFixed(1)} 46 Z" fill="#0f172a"/>
@@ -298,25 +298,6 @@ export function buildCustoContratacaoReport(rawAnswers: Session) {
     { name: "Relocação de Talentos", value: relocacao, total: totalExterno },
   ];
 
-  function card(label: string, value: string, highlight?: boolean, highlightColor?: string): string {
-    const display = value && value !== "undefined" ? esc(value) : "—";
-    const bg = highlight ? (highlightColor ? highlightColor : "#f0fdf4") : "#f8fafc";
-    const border = highlight ? "#bbf7d0" : "#e2e8f0";
-    return `<div style="background:${bg};border:1px solid ${border};border-radius:12px;padding:14px 18px;min-width:140px;flex:1;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;">
-      <p style="font-size:10px;color:#64748b;margin:0 0 8px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;min-height:22px;line-height:1.2;display:flex;align-items:center;">${label}</p>
-      <p style="font-size:16px;font-weight:800;color:#0f172a;margin:0;line-height:1.2;">${display}</p>
-    </div>`;
-  }
-
-  const headerCards = `
-  <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;align-items:stretch;">
-    ${card("Período Analisado", periodo)}
-    ${card("Setor / Segmento", setor)}
-    ${card("Vagas Fechadas", `${contratacoes} ${contratacoes === 1 ? "vaga" : "vagas"}`)}
-    ${card("Custo Total", brl(totalGeral))}
-    ${card("Custo por Contratação", brl(cph), true, "#eff6ff")}
-  </div>`;
-
   const gaugeSvg = generateCphGaugeSvg(cph, setor);
   const distBarSvg = generateDistributionBarSvg(totalInterno, totalExterno);
   const internalBarsSvg = generateCostBarsSvg(internalItems, "#2563eb");
@@ -325,92 +306,121 @@ export function buildCustoContratacaoReport(rawAnswers: Session) {
   return `
 <style>
   @media print {
-    .page-break { page-break-after: always; break-after: page; }
-    .no-break { page-break-inside: avoid; break-inside: avoid; }
-    section { page-break-inside: avoid; break-inside: avoid; }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
   }
 </style>
 
-<section style="background:#ffffff;border-radius:16px;padding:36px;color:#1e293b;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,0.05);font-family:system-ui,-apple-system,sans-serif;">
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
-  <!-- CAPA / HEADER EXECUTIVO -->
-  <div style="text-align:center;padding:24px 0 28px;border-bottom:2px solid #e2e8f0;">
-    <h1 style="font-size:28px;font-weight:800;color:#0f172a;margin:0 0 6px;letter-spacing:-0.03em;">Relatório Executivo de Custo por Contratação (CpH)</h1>
-    <p style="font-size:13px;color:#64748b;margin:0 0 18px;">Relatório gerado em ${dateStr}</p>
-    
-    <div style="display:inline-flex;align-items:center;gap:8px;background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder};padding:8px 24px;border-radius:9999px;font-size:13px;font-weight:700;">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+  <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Stacker Financeiro • Auditoria de Aquisição de Talentos</p>
+    <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Relatório Executivo de Custo por Contratação (CpH)</h1>
+    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Segmento: ${esc(setor)} • Período: ${esc(periodo)} • Emitido em ${dateStr}</p>
+    <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 13px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
       Diagnóstico: ${esc(classificacaoFinal)}
     </div>
   </div>
 
-  <!-- CARDS EXECUTIVOS -->
-  ${headerCards}
+  <!-- AVISO DE GOVERNANÇA / DIRETRIZ METODOLÓGICA -->
+  <div style="background: #f0f9ff !important; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 12px; padding: 14px 18px; margin-bottom: 28px; color: #0369a1; font-size: 13px; line-height: 1.6; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <strong>Diretriz Metodológica:</strong> Este relatório consolida a auditoria financeira de atração e seleção com base nas diretrizes internacionais de governança de capital humano (padrão ISO 30414 e métrica oficial de Cost-per-Hire da SHRM). Os valores apurados correlacionam custos diretos de atração, horas técnicas dedicadas pela liderança, despesas de integração (onboarding) e investimentos externos para apoiar o planejamento orçamentário e a eficiência operacional da organização.
+  </div>
+
+  <!-- METADADOS E PARÂMETROS DE APLICAÇÃO -->
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:32px; display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:16px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div>
+      <p style="font-size:11px; text-transform:uppercase; color:#64748b !important; margin:0 0 4px; font-weight:600;">Período Analisado</p>
+      <p style="font-size:14px; font-weight:700; color:#0f172a !important; margin:0;">${esc(periodo)}</p>
+    </div>
+    <div>
+      <p style="font-size:11px; text-transform:uppercase; color:#64748b !important; margin:0 0 4px; font-weight:600;">Setor / Segmento</p>
+      <p style="font-size:14px; font-weight:700; color:#0f172a !important; margin:0;">${esc(setor)}</p>
+    </div>
+    <div>
+      <p style="font-size:11px; text-transform:uppercase; color:#64748b !important; margin:0 0 4px; font-weight:600;">Vagas Concluídas</p>
+      <p style="font-size:14px; font-weight:700; color:#0f172a !important; margin:0;">${contratacoes} ${contratacoes === 1 ? "vaga" : "vagas"}</p>
+    </div>
+    <div>
+      <p style="font-size:11px; text-transform:uppercase; color:#64748b !important; margin:0 0 4px; font-weight:600;">Custo Total Investido</p>
+      <p style="font-size:14px; font-weight:700; color:#0f172a !important; margin:0;">${brl(totalGeral)}</p>
+    </div>
+    <div style="background:#eff6ff !important; border:1px solid #bfdbfe; border-radius:8px; padding:8px 12px;">
+      <p style="font-size:11px; text-transform:uppercase; color:#1e40af !important; margin:0 0 4px; font-weight:700;">Custo Médio por Vaga (CpH)</p>
+      <p style="font-size:15px; font-weight:800; color:#1d4ed8 !important; margin:0;">${brl(cph)}</p>
+    </div>
+  </div>
 
   <!-- SEÇÃO 1: INDICADOR DE EFICIÊNCIA VS BENCHMARK -->
-  <div style="margin-top:36px;border:1px solid #e2e8f0;border-radius:16px;padding:24px;background:#ffffff;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #3b82f6;padding-bottom:10px;margin-bottom:20px;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 12l-4-4-4 4M12 16V8"/></svg>
-        <h3 style="color:#0f172a;margin:0;font-size:18px;font-weight:700;">1. Indicador de Eficiência do CpH vs Benchmark</h3>
+  <div style="border:1px solid #e2e8f0; border-radius:14px; padding:24px; margin-bottom:28px; background:#ffffff;">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid #0284c7; padding-bottom:12px; margin-bottom:18px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#0284c7;"></span>
+        <h2 style="font-size:17px; font-weight:700; color:#0f172a; margin:0;">1. Indicador de Eficiência do CpH vs Benchmark</h2>
       </div>
-      <span style="background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:700;">
+      <span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:4px 12px; border-radius:12px; font-size:11px; font-weight:700;">
         Benchmark ${esc(setor)}: ${esc(benchmarkText)}
       </span>
     </div>
-    <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:22px;">
-      O indicador abaixo compara o <strong>Custo Médio por Contratação (CpH)</strong> da sua organização em relação às referências consolidadas do segmento. Seu resultado aponta uma operação <strong>${esc(leituraBenchmark)}</strong>.
+    <p style="font-size:13px; line-height:1.6; color:#475569; margin:0 0 20px;">
+      O indicador abaixo compara o <strong>Custo Médio por Contratação (CpH)</strong> da organização frente aos parâmetros consolidados de mercado para o segmento. O resultado atual posiciona a operação como <strong>${esc(leituraBenchmark)}</strong>.
     </p>
-    <div style="display:flex;justify-content:center;padding:10px 0 16px;">
+    <div style="display:flex; justify-content:center; padding:10px 0 16px;">
       ${gaugeSvg}
     </div>
   </div>
 
   <!-- SEÇÃO 2: DISTRIBUIÇÃO ESTRATÉGICA DE CUSTOS -->
-  <div style="margin-top:32px;border:1px solid #e2e8f0;border-radius:16px;padding:24px;background:#ffffff;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #6366f1;padding-bottom:10px;margin-bottom:20px;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-        <h3 style="color:#0f172a;margin:0;font-size:18px;font-weight:700;">2. Distribuição Estratégica: Custos Internos vs Externos</h3>
+  <div style="border:1px solid #e2e8f0; border-radius:14px; padding:24px; margin-bottom:28px; background:#ffffff;">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:2px solid #4f46e5; padding-bottom:12px; margin-bottom:18px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#4f46e5;"></span>
+        <h2 style="font-size:17px; font-weight:700; color:#0f172a; margin:0;">2. Distribuição Estratégica: Custos Internos vs Externos</h2>
       </div>
-      <span style="background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:700;">
-        ${internaPct}% Interno / ${externaPct}% Externo
+      <span style="background:#e0e7ff; color:#3730a3; border:1px solid #c7d2fe; padding:4px 12px; border-radius:12px; font-size:11px; font-weight:700;">
+        ${internaPct}% Interno • ${externaPct}% Externo
       </span>
     </div>
-    
-    <div style="display:flex;justify-content:center;padding:12px 0 20px;">
+    <p style="font-size:13px; line-height:1.6; color:#475569; margin:0 0 18px;">
+      A proporção entre despesas internas (mão de obra de RH, entrevistas de gestores, integração e infraestrutura) e custos externos (mídia, agências, testes e softwares) reflete o grau de internalização e maturidade do processo seletivo.
+    </p>
+    <div style="display:flex; justify-content:center; padding:12px 0 20px;">
       ${distBarSvg}
     </div>
 
     <!-- CARDS DE VISÃO GERAL INTERNO E EXTERNO -->
-    <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;">
-      <div style="flex:1;min-width:240px;background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #2563eb;border-radius:12px;padding:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:12px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.05em;">Custos Internos</span>
-          <span style="font-size:12px;font-weight:700;color:#64748b;">${internaPct}%</span>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-top:12px;">
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #2563eb; border-radius:12px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:11px; font-weight:700; color:#2563eb; text-transform:uppercase; letter-spacing:0.5px;">Custos Internos</span>
+          <span style="font-size:12px; font-weight:700; color:#1e40af; background:#dbeafe; padding:2px 8px; border-radius:10px;">${internaPct}%</span>
         </div>
-        <p style="font-size:22px;font-weight:800;color:#0f172a;margin:6px 0 2px;">${brl(totalInterno)}</p>
-        <p style="font-size:11px;color:#64748b;margin:0;">Equipe RH, horas de liderança, integração e infraestrutura.</p>
+        <p style="font-size:22px; font-weight:800; color:#0f172a; margin:4px 0 2px;">${brl(totalInterno)}</p>
+        <p style="font-size:11px; color:#64748b; margin:0;">Dedicação da equipe de RH, horas técnicas de líderes, onboarding e infraestrutura.</p>
       </div>
 
-      <div style="flex:1;min-width:240px;background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #8b5cf6;border-radius:12px;padding:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:12px;font-weight:700;color:#8b5cf6;text-transform:uppercase;letter-spacing:.05em;">Custos Externos</span>
-          <span style="font-size:12px;font-weight:700;color:#64748b;">${externaPct}%</span>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #8b5cf6; border-radius:12px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:11px; font-weight:700; color:#8b5cf6; text-transform:uppercase; letter-spacing:0.5px;">Custos Externos</span>
+          <span style="font-size:12px; font-weight:700; color:#5b21b6; background:#ede9fe; padding:2px 8px; border-radius:10px;">${externaPct}%</span>
         </div>
-        <p style="font-size:22px;font-weight:800;color:#0f172a;margin:6px 0 2px;">${brl(totalExterno)}</p>
-        <p style="font-size:11px;color:#64748b;margin:0;">Divulgação, softwares/ATS, consultorias e avaliações.</p>
+        <p style="font-size:22px; font-weight:800; color:#0f172a; margin:4px 0 2px;">${brl(totalExterno)}</p>
+        <p style="font-size:11px; color:#64748b; margin:0;">Anúncios/job boards, agências de hunting, softwares/ATS, avaliações e relocação.</p>
       </div>
     </div>
   </div>
 
   <!-- SEÇÃO 3: DETALHAMENTO EM GRÁFICOS DE BARRAS -->
-  <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:32px;">
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:20px; margin-bottom:28px;">
     <!-- Custos Internos Bars -->
-    <div style="flex:1;min-width:300px;border:1px solid #e2e8f0;border-radius:16px;padding:22px;background:#ffffff;">
-      <div style="display:flex;align-items:center;gap:8px;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:18px;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <h4 style="font-size:15px;font-weight:700;color:#0f172a;margin:0;">Breakdown: Custos Internos</h4>
+    <div style="border:1px solid #e2e8f0; border-radius:14px; padding:22px; background:#ffffff;">
+      <div style="display:flex; align-items:center; gap:8px; border-bottom:2px solid #2563eb; padding-bottom:8px; margin-bottom:18px;">
+        <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#2563eb;"></span>
+        <h3 style="font-size:15px; font-weight:700; color:#0f172a; margin:0;">Breakdown: Custos Internos</h3>
       </div>
       <div>
         ${internalBarsSvg}
@@ -418,10 +428,10 @@ export function buildCustoContratacaoReport(rawAnswers: Session) {
     </div>
 
     <!-- Custos Externos Bars -->
-    <div style="flex:1;min-width:300px;border:1px solid #e2e8f0;border-radius:16px;padding:22px;background:#ffffff;">
-      <div style="display:flex;align-items:center;gap:8px;border-bottom:2px solid #8b5cf6;padding-bottom:8px;margin-bottom:18px;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-        <h4 style="font-size:15px;font-weight:700;color:#0f172a;margin:0;">Breakdown: Custos Externos</h4>
+    <div style="border:1px solid #e2e8f0; border-radius:14px; padding:22px; background:#ffffff;">
+      <div style="display:flex; align-items:center; gap:8px; border-bottom:2px solid #8b5cf6; padding-bottom:8px; margin-bottom:18px;">
+        <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#8b5cf6;"></span>
+        <h3 style="font-size:15px; font-weight:700; color:#0f172a; margin:0;">Breakdown: Custos Externos</h3>
       </div>
       <div>
         ${externalBarsSvg}
@@ -430,77 +440,77 @@ export function buildCustoContratacaoReport(rawAnswers: Session) {
   </div>
 
   <!-- SEÇÃO 4: TABELA ANALÍTICA DETALHADA -->
-  <div style="margin-top:32px;border:1px solid #e2e8f0;border-radius:16px;padding:24px;background:#ffffff;">
-    <div style="display:flex;align-items:center;gap:8px;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:16px;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      <h3 style="color:#0f172a;margin:0;font-size:18px;font-weight:700;">3. Composição Analítica do Investimento</h3>
+  <div style="border:1px solid #e2e8f0; border-radius:14px; padding:24px; margin-bottom:28px; background:#ffffff;">
+    <div style="display:flex; align-items:center; gap:8px; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:16px;">
+      <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#0f172a;"></span>
+      <h2 style="color:#0f172a; margin:0; font-size:17px; font-weight:700;">3. Composição Analítica do Investimento (DRE Recrutamento)</h2>
     </div>
 
     <div style="overflow-x:auto;">
-      <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+      <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
         <thead>
-          <tr style="background:#f8fafc;border-bottom:2px solid #cbd5e1;">
-            <th style="padding:10px 12px;font-weight:700;color:#475569;">Centro de Custo</th>
-            <th style="padding:10px 12px;font-weight:700;color:#475569;">Fórmula / Premissas</th>
-            <th style="padding:10px 12px;font-weight:700;color:#475569;text-align:right;">Subtotal</th>
-            <th style="padding:10px 12px;font-weight:700;color:#475569;text-align:right;">% Geral</th>
+          <tr style="background:#f8fafc; border-bottom:2px solid #cbd5e1;">
+            <th style="padding:10px 14px; font-weight:700; color:#475569;">Centro de Custo</th>
+            <th style="padding:10px 14px; font-weight:700; color:#475569;">Fórmula / Premissas Aplicadas</th>
+            <th style="padding:10px 14px; font-weight:700; color:#475569; text-align:right;">Subtotal</th>
+            <th style="padding:10px 14px; font-weight:700; color:#475569; text-align:right;">% Geral</th>
           </tr>
         </thead>
         <tbody>
           <tr style="border-bottom:1px solid #f1f5f9;">
-            <td style="padding:10px 12px;font-weight:600;color:#0f172a;">Equipe de Recrutamento (RH)</td>
-            <td style="padding:10px 12px;color:#64748b;">${brl(custoEquipeRhTotal)} total × ${tempoRh}% dedicação</td>
-            <td style="padding:10px 12px;text-align:right;font-weight:700;color:#0f172a;">${brl(custoEquipeRhProporcional)}</td>
-            <td style="padding:10px 12px;text-align:right;color:#64748b;">${totalGeral > 0 ? ((custoEquipeRhProporcional / totalGeral) * 100).toFixed(1) : 0}%</td>
+            <td style="padding:11px 14px; font-weight:600; color:#0f172a;">Equipe de Recrutamento (RH)</td>
+            <td style="padding:11px 14px; color:#64748b;">${brl(custoEquipeRhTotal)} total × ${tempoRh}% de dedicação</td>
+            <td style="padding:11px 14px; text-align:right; font-weight:700; color:#0f172a;">${brl(custoEquipeRhProporcional)}</td>
+            <td style="padding:11px 14px; text-align:right; color:#64748b;">${totalGeral > 0 ? ((custoEquipeRhProporcional / totalGeral) * 100).toFixed(1) : 0}%</td>
           </tr>
-          <tr style="border-bottom:1px solid #f1f5f9;background:#fafafa;">
-            <td style="padding:10px 12px;font-weight:600;color:#0f172a;">Horas de Liderança em Entrevistas</td>
-            <td style="padding:10px 12px;color:#64748b;">${brl(custoHoraGestores)}/h × ${horasGestores} horas</td>
-            <td style="padding:10px 12px;text-align:right;font-weight:700;color:#0f172a;">${brl(custoGestores)}</td>
-            <td style="padding:10px 12px;text-align:right;color:#64748b;">${totalGeral > 0 ? ((custoGestores / totalGeral) * 100).toFixed(1) : 0}%</td>
-          </tr>
-          <tr style="border-bottom:1px solid #f1f5f9;">
-            <td style="padding:10px 12px;font-weight:600;color:#0f172a;">Onboarding (Direto + Indireto)</td>
-            <td style="padding:10px 12px;color:#64748b;">(${brl(onboardingDiretoUnit)} + ${brl(onboardingIndiretoUnit)}) × ${contratacoes} vagas</td>
-            <td style="padding:10px 12px;text-align:right;font-weight:700;color:#0f172a;">${brl(totalOnboarding)}</td>
-            <td style="padding:10px 12px;text-align:right;color:#64748b;">${totalGeral > 0 ? ((totalOnboarding / totalGeral) * 100).toFixed(1) : 0}%</td>
-          </tr>
-          <tr style="border-bottom:1px solid #f1f5f9;background:#fafafa;">
-            <td style="padding:10px 12px;font-weight:600;color:#0f172a;">Infraestrutura & Operação</td>
-            <td style="padding:10px 12px;color:#64748b;">${brl(infraestrutura)} × ${tempoInfra}% proporcional</td>
-            <td style="padding:10px 12px;text-align:right;font-weight:700;color:#0f172a;">${brl(custoInfra)}</td>
-            <td style="padding:10px 12px;text-align:right;color:#64748b;">${totalGeral > 0 ? ((custoInfra / totalGeral) * 100).toFixed(1) : 0}%</td>
+          <tr style="border-bottom:1px solid #f1f5f9; background:#f8fafc;">
+            <td style="padding:11px 14px; font-weight:600; color:#0f172a;">Horas de Liderança em Entrevistas</td>
+            <td style="padding:11px 14px; color:#64748b;">${brl(custoHoraGestores)}/h × ${horasGestores} horas alocadas</td>
+            <td style="padding:11px 14px; text-align:right; font-weight:700; color:#0f172a;">${brl(custoGestores)}</td>
+            <td style="padding:11px 14px; text-align:right; color:#64748b;">${totalGeral > 0 ? ((custoGestores / totalGeral) * 100).toFixed(1) : 0}%</td>
           </tr>
           <tr style="border-bottom:1px solid #f1f5f9;">
-            <td style="padding:10px 12px;font-weight:600;color:#0f172a;">Divulgação, Anúncios & Vagas</td>
-            <td style="padding:10px 12px;color:#64748b;">Campanhas pagas e job boards</td>
-            <td style="padding:10px 12px;text-align:right;font-weight:700;color:#0f172a;">${brl(anuncios)}</td>
-            <td style="padding:10px 12px;text-align:right;color:#64748b;">${totalGeral > 0 ? ((anuncios / totalGeral) * 100).toFixed(1) : 0}%</td>
+            <td style="padding:11px 14px; font-weight:600; color:#0f172a;">Onboarding (Direto + Indireto)</td>
+            <td style="padding:11px 14px; color:#64748b;">(${brl(onboardingDiretoUnit)} + ${brl(onboardingIndiretoUnit)}) × ${contratacoes} vagas</td>
+            <td style="padding:11px 14px; text-align:right; font-weight:700; color:#0f172a;">${brl(totalOnboarding)}</td>
+            <td style="padding:11px 14px; text-align:right; color:#64748b;">${totalGeral > 0 ? ((totalOnboarding / totalGeral) * 100).toFixed(1) : 0}%</td>
           </tr>
-          <tr style="border-bottom:1px solid #f1f5f9;background:#fafafa;">
-            <td style="padding:10px 12px;font-weight:600;color:#0f172a;">Agências & Consultorias Externas</td>
-            <td style="padding:10px 12px;color:#64748b;">Honorários de hunting especializado</td>
-            <td style="padding:10px 12px;text-align:right;font-weight:700;color:#0f172a;">${brl(agencias)}</td>
-            <td style="padding:10px 12px;text-align:right;color:#64748b;">${totalGeral > 0 ? ((agencias / totalGeral) * 100).toFixed(1) : 0}%</td>
+          <tr style="border-bottom:1px solid #f1f5f9; background:#f8fafc;">
+            <td style="padding:11px 14px; font-weight:600; color:#0f172a;">Infraestrutura &amp; Operação</td>
+            <td style="padding:11px 14px; color:#64748b;">${brl(infraestrutura)} × ${tempoInfra}% proporcional</td>
+            <td style="padding:11px 14px; text-align:right; font-weight:700; color:#0f172a;">${brl(custoInfra)}</td>
+            <td style="padding:11px 14px; text-align:right; color:#64748b;">${totalGeral > 0 ? ((custoInfra / totalGeral) * 100).toFixed(1) : 0}%</td>
           </tr>
           <tr style="border-bottom:1px solid #f1f5f9;">
-            <td style="padding:10px 12px;font-weight:600;color:#0f172a;">Software, ATS & Testes</td>
-            <td style="padding:10px 12px;color:#64748b;">Licenças de software (${brl(ferramentas)}) + Testes (${brl(testes)})</td>
-            <td style="padding:10px 12px;text-align:right;font-weight:700;color:#0f172a;">${brl(ferramentas + testes)}</td>
-            <td style="padding:10px 12px;text-align:right;color:#64748b;">${totalGeral > 0 ? (((ferramentas + testes) / totalGeral) * 100).toFixed(1) : 0}%</td>
+            <td style="padding:11px 14px; font-weight:600; color:#0f172a;">Divulgação, Anúncios &amp; Vagas</td>
+            <td style="padding:11px 14px; color:#64748b;">Campanhas pagas, redes profissionais e job boards</td>
+            <td style="padding:11px 14px; text-align:right; font-weight:700; color:#0f172a;">${brl(anuncios)}</td>
+            <td style="padding:11px 14px; text-align:right; color:#64748b;">${totalGeral > 0 ? ((anuncios / totalGeral) * 100).toFixed(1) : 0}%</td>
           </tr>
-          <tr style="border-bottom:1px solid #f1f5f9;background:#fafafa;">
-            <td style="padding:10px 12px;font-weight:600;color:#0f172a;">Relocação & Logística</td>
-            <td style="padding:10px 12px;color:#64748b;">Auxílio mudança e viagens</td>
-            <td style="padding:10px 12px;text-align:right;font-weight:700;color:#0f172a;">${brl(relocacao)}</td>
-            <td style="padding:10px 12px;text-align:right;color:#64748b;">${totalGeral > 0 ? ((relocacao / totalGeral) * 100).toFixed(1) : 0}%</td>
+          <tr style="border-bottom:1px solid #f1f5f9; background:#f8fafc;">
+            <td style="padding:11px 14px; font-weight:600; color:#0f172a;">Agências &amp; Consultorias Externas</td>
+            <td style="padding:11px 14px; color:#64748b;">Honorários de headhunting especializado</td>
+            <td style="padding:11px 14px; text-align:right; font-weight:700; color:#0f172a;">${brl(agencias)}</td>
+            <td style="padding:11px 14px; text-align:right; color:#64748b;">${totalGeral > 0 ? ((agencias / totalGeral) * 100).toFixed(1) : 0}%</td>
+          </tr>
+          <tr style="border-bottom:1px solid #f1f5f9;">
+            <td style="padding:11px 14px; font-weight:600; color:#0f172a;">Software, ATS &amp; Testes</td>
+            <td style="padding:11px 14px; color:#64748b;">Licenças de software (${brl(ferramentas)}) + Testes (${brl(testes)})</td>
+            <td style="padding:11px 14px; text-align:right; font-weight:700; color:#0f172a;">${brl(ferramentas + testes)}</td>
+            <td style="padding:11px 14px; text-align:right; color:#64748b;">${totalGeral > 0 ? (((ferramentas + testes) / totalGeral) * 100).toFixed(1) : 0}%</td>
+          </tr>
+          <tr style="border-bottom:1px solid #f1f5f9; background:#f8fafc;">
+            <td style="padding:11px 14px; font-weight:600; color:#0f172a;">Relocação &amp; Logística</td>
+            <td style="padding:11px 14px; color:#64748b;">Auxílio mudança e passagens para novos talentos</td>
+            <td style="padding:11px 14px; text-align:right; font-weight:700; color:#0f172a;">${brl(relocacao)}</td>
+            <td style="padding:11px 14px; text-align:right; color:#64748b;">${totalGeral > 0 ? ((relocacao / totalGeral) * 100).toFixed(1) : 0}%</td>
           </tr>
         </tbody>
         <tfoot>
-          <tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #cbd5e1;">
-            <td colspan="2" style="padding:12px;color:#0f172a;font-size:14px;">TOTAL GERAL DO PROCESSO</td>
-            <td style="padding:12px;text-align:right;color:#0f172a;font-size:15px;">${brl(totalGeral)}</td>
-            <td style="padding:12px;text-align:right;color:#0f172a;font-size:14px;">100%</td>
+          <tr style="background:#f1f5f9; font-weight:800; border-top:2px solid #cbd5e1;">
+            <td colspan="2" style="padding:12px 14px; color:#0f172a; font-size:14px;">TOTAL GERAL DO PROCESSO</td>
+            <td style="padding:12px 14px; text-align:right; color:#0f172a; font-size:15px;">${brl(totalGeral)}</td>
+            <td style="padding:12px 14px; text-align:right; color:#0f172a; font-size:14px;">100%</td>
           </tr>
         </tfoot>
       </table>
@@ -508,27 +518,27 @@ export function buildCustoContratacaoReport(rawAnswers: Session) {
   </div>
 
   <!-- SEÇÃO 5: DIAGNÓSTICO ESTRATÉGICO & PONTOS DE ATENÇÃO -->
-  <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:16px;">
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:28px;">
     <!-- Pontos Fortes -->
-    <div style="flex:1;min-width:280px;background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #10b981;border-radius:12px;padding:20px;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <h4 style="color:#065f46;margin:0;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Eficiências Identificadas</h4>
+    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:4px solid #10b981; border-radius:12px; padding:20px;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981;"></span>
+        <h3 style="color:#065f46; margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Eficiências Identificadas</h3>
       </div>
-      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:#166534;">
-        <li>${totalExterno === 0 ? "Processo extremamente enxuto sem despesas externas desnecessárias." : "Investimento externo alocado com foco em velocidade."}</li>
-        <li>${totalExterno <= totalInterno ? "Forte aproveitamento da estrutura e capacidade interna." : "Uso assertivo de parceiros especializados para posições estratégicas."}</li>
-        <li>${cph > 0 && cph <= 3000 ? "Custo Médio por Contratação altamente competitivo frente ao mercado." : "Processo estruturado com mapeamento claro de cada centro de custo."}</li>
+      <ul style="margin:0; padding-left:18px; font-size:13px; line-height:1.6; color:#166534;">
+        <li>${totalExterno === 0 ? "Processo altamente enxuto, sem dispersão de verba com fornecedores externos." : "Investimento externo bem direcionado para ganho de tração e agilidade."}</li>
+        <li>${totalExterno <= totalInterno ? "Forte aproveitamento da capacidade interna do time de atração." : "Uso estratégico de parceiros especializados para posições de alta complexidade."}</li>
+        <li>${cph > 0 && cph <= 3000 ? "Custo Médio por Contratação (CpH) altamente competitivo frente ao mercado." : "Processo mapeado com rastreabilidade completa em cada centro de custo."}</li>
       </ul>
     </div>
 
     <!-- Pontos de Atenção -->
-    <div style="flex:1;min-width:280px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:12px;padding:20px;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <h4 style="color:#92400e;margin:0;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Pontos de Atenção</h4>
+    <div style="background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #f59e0b; border-radius:12px; padding:20px;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#f59e0b;"></span>
+        <h3 style="color:#92400e; margin:0; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Pontos de Atenção &amp; Oportunidades</h3>
       </div>
-      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:#854d0e;">
+      <ul style="margin:0; padding-left:18px; font-size:13px; line-height:1.6; color:#854d0e;">
         <li>${ferramentas === 0 ? "Ausência de ATS/software pode limitar escala e gerar gargalo operacional manual." : "O investimento em ATS deve ser acompanhado contra ganhos de agilidade e conversão."}</li>
         <li>${anuncios === 0 ? "Zero investimento em mídia pode restringir alcance de candidatos passivos qualificados." : "Monitorar ROI de anúncios para garantir que não haja desperdício de verba."}</li>
         <li>A equipe de RH representa <strong>${esc(rhPct)}%</strong> do custo total do ciclo.</li>
@@ -537,46 +547,52 @@ export function buildCustoContratacaoReport(rawAnswers: Session) {
   </div>
 
   <!-- SEÇÃO 6: RECOMENDAÇÕES PRÁTICAS DE OTIMIZAÇÃO -->
-  <div style="margin-top:32px;border:1px solid #e2e8f0;border-radius:16px;padding:24px;background:#f8fafc;">
-    <div style="display:flex;align-items:center;gap:8px;border-bottom:2px solid #0284c7;padding-bottom:10px;margin-bottom:16px;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7Z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
-      <h3 style="color:#0f172a;margin:0;font-size:18px;font-weight:700;">4. Recomendações Táticas para Otimização de CpH</h3>
+  <div style="border:1px solid #e2e8f0; border-radius:14px; padding:24px; margin-bottom:28px; background:#f8fafc;">
+    <div style="display:flex; align-items:center; gap:8px; border-bottom:2px solid #0284c7; padding-bottom:10px; margin-bottom:18px;">
+      <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#0284c7;"></span>
+      <h2 style="color:#0f172a; margin:0; font-size:17px; font-weight:700;">4. Recomendações Táticas para Otimização de CpH</h2>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:16px;margin-top:16px;">
-      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;">
-        <p style="font-weight:700;color:#0284c7;font-size:13px;margin:0 0 6px;">1. Programa de Indicação Interna (Referral)</p>
-        <p style="font-size:12px;color:#475569;line-height:1.5;margin:0;">Indicações de colaboradores costumam reduzir o CpH em até 40%, diminuem o tempo de vaga aberta e elevam a retenção pós-onboarding.</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+        <p style="font-weight:700; color:#0284c7; font-size:13px; margin:0 0 6px;">1. Programa de Indicação Interna (Referral)</p>
+        <p style="font-size:12px; color:#475569; line-height:1.5; margin:0;">Indicações de colaboradores costumam reduzir o CpH em até 40%, diminuem o tempo de vaga aberta e elevam a retenção pós-onboarding.</p>
       </div>
 
-      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;">
-        <p style="font-weight:700;color:#0284c7;font-size:13px;margin:0 0 6px;">2. Automação de Triagem & IA</p>
-        <p style="font-size:12px;color:#475569;line-height:1.5;margin:0;">Como o RH representa ${esc(rhPct)}% do custo, automatizar triagem e entrevistas iniciais libera tempo operacional dos analistas para negociação e fechamento.</p>
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+        <p style="font-weight:700; color:#0284c7; font-size:13px; margin:0 0 6px;">2. Automação de Triagem &amp; IA</p>
+        <p style="font-size:12px; color:#475569; line-height:1.5; margin:0;">Como o RH representa ${esc(rhPct)}% do custo, automatizar triagem e entrevistas iniciais libera tempo operacional dos analistas para negociação e fechamento.</p>
       </div>
 
-      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;">
-        <p style="font-weight:700;color:#0284c7;font-size:13px;margin:0 0 6px;">3. Redução do Tempo de Gestores</p>
-        <p style="font-size:12px;color:#475569;line-height:1.5;margin:0;">Padronizar roteiros e critérios de avaliação com os gestores para diminuir o número de rodadas de entrevistas e o custo hora de liderança (${brl(custoGestores)}).</p>
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+        <p style="font-weight:700; color:#0284c7; font-size:13px; margin:0 0 6px;">3. Redução do Tempo de Gestores</p>
+        <p style="font-size:12px; color:#475569; line-height:1.5; margin:0;">Padronizar roteiros e critérios de avaliação com os gestores para diminuir o número de rodadas de entrevistas e o custo hora de liderança (${brl(custoGestores)}).</p>
       </div>
 
-      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;">
-        <p style="font-weight:700;color:#0284c7;font-size:13px;margin:0 0 6px;">4. Estruturação do Onboarding</p>
-        <p style="font-size:12px;color:#475569;line-height:1.5;margin:0;">Garantir materiais assíncronos de integração para acelerar o time-to-productivity dos novos contratados e proteger o investimento inicial de ${brl(totalOnboarding)}.</p>
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+        <p style="font-weight:700; color:#0284c7; font-size:13px; margin:0 0 6px;">4. Estruturação do Onboarding</p>
+        <p style="font-size:12px; color:#475569; line-height:1.5; margin:0;">Garantir materiais assíncronos de integração para acelerar o time-to-productivity dos novos contratados e proteger o investimento inicial de ${brl(totalOnboarding)}.</p>
       </div>
     </div>
   </div>
 
   <!-- CONCLUSÃO EXECUTIVA -->
-  <div style="margin-top:32px;background:#f8fafc;border-left:4px solid #0f172a;border-radius:8px;padding:18px 22px;">
-    <p style="font-weight:700;color:#0f172a;font-size:14px;margin:0 0 6px;">Conclusão do Diagnóstico</p>
-    <p style="font-size:13px;color:#475569;line-height:1.6;margin:0;">
-      A operação atual fechou o período com <strong>${contratacoes} contratações</strong> e Custo Médio de <strong>${brl(cph)}</strong>. O equilíbrio entre despesas internas (${internaPct}%) e externas (${externaPct}%) evidencia uma gestão financeira ${isEnxuto ? "bastante disciplinada e enxuta" : "com oportunidades de ganho de eficiência operacional"}. O objetivo estratégico para os próximos ciclos é manter o CpH sob controle enquanto se aumenta o volume de atração e a qualidade técnica dos selecionados.
+  <div style="background:#f8fafc; border-left:4px solid #0f172a; border-radius:10px; padding:18px 22px; margin-bottom:28px;">
+    <p style="font-weight:700; color:#0f172a; font-size:14px; margin:0 0 6px;">Conclusão do Diagnóstico</p>
+    <p style="font-size:13px; color:#475569; line-height:1.6; margin:0;">
+      A operação fechou o período com <strong>${contratacoes} contratações</strong> e Custo Médio por Vaga de <strong>${brl(cph)}</strong>. O equilíbrio entre despesas internas (${internaPct}%) e externas (${externaPct}%) evidencia uma gestão financeira ${isEnxuto ? "bastante disciplinada e enxuta" : "com oportunidades claras de ganho de eficiência operacional"}. O direcionamento estratégico para os próximos ciclos orçamentários é sustentar a previsibilidade de custos enquanto se escala a velocidade de atração e a aderência técnica dos talentos selecionados.
     </p>
   </div>
 
-  <p style="font-size:11px;color:#94a3b8;border-left:3px solid #cbd5e1;padding-left:10px;margin:28px 0 0;">
-    Este relatório foi emitido pelo módulo de Auditoria e Diagnóstico Financeiro da Stacker e permanece arquivado em "Relatórios Stackers" para governança e planejamento orçamentário.
-  </p>
+    <!-- RODAPÉ INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Análise executiva confidencial gerada via Stacker AI.
+    </p>
+  </div>
 
 </section>
 `.trim();

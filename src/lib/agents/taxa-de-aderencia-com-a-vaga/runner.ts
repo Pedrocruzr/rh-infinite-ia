@@ -45,9 +45,9 @@ function tableRows(items: string[], emptyLabel = "Não informado"): string {
   return normalized
     .map(
       (item, index) => `
-        <tr>
-          <td style="width:40px; text-align:center; font-weight:600;">${index + 1}</td>
-          <td>${escapeHtml(item)}</td>
+        <tr style="border-bottom: 1px solid #f1f5f9; ${index % 2 === 1 ? "background: #f8fafc !important;" : ""}">
+          <td style="padding: 10px 14px; width: 40px; text-align: center; font-weight: 700; color: #64748b;">${index + 1}</td>
+          <td style="padding: 10px 14px; color: #334155; line-height: 1.5;">${escapeHtml(item)}</td>
         </tr>
       `,
     )
@@ -492,9 +492,20 @@ export function generateTaxaAderenciaReport(answers: Answers): string {
     </div>
   </div>
 
-  <p style="font-size:11px; color:#94a3b8; border-left:3px solid #0284c7; padding-left:12px; margin: 0 0 28px;">
+  <p style="font-size:11px; color:#64748b; border-left:3px solid #0284c7; padding-left:12px; margin: 0 0 24px; line-height: 1.5;">
     Aviso: esta avaliação ficará disponível em <strong>"Relatórios Stackers"</strong> para consulta do recrutador. Recomendamos salvar ou copiar o relatório depois que ele for gerado.
   </p>
+
+  <!-- CALLOUT METODOLOGIA STACKER -->
+  <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; border: 1px solid #bae6fd; border-left: 5px solid #0284c7 !important; border-radius: 12px; padding: 18px 22px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+      <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #0284c7;"></span>
+      <strong style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #0369a1;">Metodologia Stacker de Aderência Bidimensional (Fit Cultural &amp; Job Fit)</strong>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #0c4a6e; line-height: 1.6;">
+      Este relatório avalia a compatibilidade de candidatos sob a ótica de dois eixos complementares: o <strong>Fit Cultural</strong> (valores, missão e estilo de trabalho) e o <strong>Job Fit</strong> (competências técnicas, responsabilidades e domínio funcional), gerando uma matriz de posicionamento 2D e perguntas comportamentais calibradas para a entrevista decisória.
+    </p>
+  </div>
 
   <!-- CARDS DE METRICAS (KPIS) -->
   <div style="display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap;">
@@ -544,42 +555,46 @@ export function generateTaxaAderenciaReport(answers: Answers): string {
   <p style="margin: 6px 0;"><strong>Missão:</strong> ${escapeHtml(culturalMission)}</p>
   <p style="margin: 6px 0 16px;"><strong>Visão:</strong> ${escapeHtml(culturalVision)}</p>
 
-  <table style="width:100%; border-collapse:collapse; margin-bottom:28px;">
-    <thead>
-      <tr style="background:#f8fafc !important; border-bottom:2px solid #e2e8f0; text-align:left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-        <th style="padding:10px; width:50px;">Nº</th>
-        <th style="padding:10px;">Valores declarados</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${tableRows(valuesList)}
-    </tbody>
-  </table>
+  <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="background: #f8fafc !important; border-bottom: 2px solid #e2e8f0; text-align: left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 12px 14px; width: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; text-align: center;">Nº</th>
+          <th style="padding: 12px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.5px;">Valores declarados</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${tableRows(valuesList)}
+      </tbody>
+    </table>
+  </div>
 
   <!-- 2. PERFIL DA VAGA -->
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">2. Resumo do Perfil da Vaga — ${escapeHtml(roleProfile.title)}</h2>
-  <table style="width:100%; border-collapse:collapse; margin-bottom:28px;">
-    <thead>
-      <tr style="background:#f8fafc !important; border-bottom:2px solid #e2e8f0; text-align:left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-        <th style="padding:10px; width:220px;">Categoria</th>
-        <th style="padding:10px;">Detalhamento</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr style="border-bottom:1px solid #f1f5f9;">
-        <td style="padding:10px; font-weight:600;">Principais responsabilidades</td>
-        <td style="padding:10px;">${escapeHtml(roleProfile.responsibilities.join("; "))}</td>
-      </tr>
-      <tr style="border-bottom:1px solid #f1f5f9;">
-        <td style="padding:10px; font-weight:600;">Competências técnicas esperadas</td>
-        <td style="padding:10px;">${escapeHtml(roleProfile.technicalSkills.join("; "))}</td>
-      </tr>
-      <tr>
-        <td style="padding:10px; font-weight:600;">Competências comportamentais esperadas</td>
-        <td style="padding:10px;">${escapeHtml(roleProfile.behavioralSkills.join("; "))}</td>
-      </tr>
-    </tbody>
-  </table>
+  <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="background: #f8fafc !important; border-bottom: 2px solid #e2e8f0; text-align: left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 12px 14px; width: 240px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.5px;">Categoria</th>
+          <th style="padding: 12px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.5px;">Detalhamento</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom: 1px solid #f1f5f9;">
+          <td style="padding: 12px 14px; font-weight: 600; color: #1e293b; background: #fcfcfd;">Principais responsabilidades</td>
+          <td style="padding: 12px 14px; color: #334155; line-height: 1.5;">${escapeHtml(roleProfile.responsibilities.join("; "))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #f1f5f9; background: #f8fafc !important;">
+          <td style="padding: 12px 14px; font-weight: 600; color: #1e293b; background: #fcfcfd;">Competências técnicas esperadas</td>
+          <td style="padding: 12px 14px; color: #334155; line-height: 1.5;">${escapeHtml(roleProfile.technicalSkills.join("; "))}</td>
+        </tr>
+        <tr>
+          <td style="padding: 12px 14px; font-weight: 600; color: #1e293b; background: #fcfcfd;">Competências comportamentais esperadas</td>
+          <td style="padding: 12px 14px; color: #334155; line-height: 1.5;">${escapeHtml(roleProfile.behavioralSkills.join("; "))}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
   <!-- 3. FIT CULTURAL -->
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">3. Análise do Candidato — Fit Cultural</h2>
@@ -605,17 +620,19 @@ export function generateTaxaAderenciaReport(answers: Answers): string {
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">4. Análise do Candidato — Job Fit</h2>
   <p style="line-height:1.6;">Em relação ao cargo, o candidato apresenta compatibilidade funcional com os requisitos centrais da função. As evidências enviadas mostram conexão com responsabilidades e competências exigidas pela vaga.</p>
 
-  <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
-    <thead>
-      <tr style="background:#f8fafc !important; border-bottom:2px solid #e2e8f0; text-align:left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-        <th style="padding:10px; width:50px;">Nº</th>
-        <th style="padding:10px;">Evidências observadas na trajetória do candidato</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${tableRows(candidateEvidence)}
-    </tbody>
-  </table>
+  <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="background: #f8fafc !important; border-bottom: 2px solid #e2e8f0; text-align: left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 12px 14px; width: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; text-align: center;">Nº</th>
+          <th style="padding: 12px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.5px;">Evidências observadas na trajetória do candidato</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${tableRows(candidateEvidence)}
+      </tbody>
+    </table>
+  </div>
 
   <div style="display:flex; gap:16px; margin-bottom:28px; flex-wrap:wrap;">
     <div style="flex:1; min-width:260px; background:#f0fdf4 !important; border:1px solid #bbf7d0; border-radius:12px; padding:18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
@@ -643,27 +660,57 @@ export function generateTaxaAderenciaReport(answers: Answers): string {
 
   <!-- 6. PERGUNTAS DE ENTREVISTA -->
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">6. Perguntas Recomendadas para Entrevista Final</h2>
-  <table style="width:100%; border-collapse:collapse; margin-bottom:28px;">
-    <thead>
-      <tr style="background:#f8fafc !important; border-bottom:2px solid #e2e8f0; text-align:left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-        <th style="padding:10px; width:50px;">Nº</th>
-        <th style="padding:10px;">Pergunta de Investigação</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${interviewQuestions.map((item, index) => `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px; text-align:center; font-weight:600;">${index + 1}</td><td style="padding:10px;">${escapeHtml(item)}</td></tr>`).join("")}
-    </tbody>
-  </table>
+  <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr style="background: #f8fafc !important; border-bottom: 2px solid #e2e8f0; text-align: left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 12px 14px; width: 50px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; text-align: center;">Nº</th>
+          <th style="padding: 12px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.5px;">Pergunta de Investigação</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${interviewQuestions.map((item, index) => `
+          <tr style="border-bottom: 1px solid #f1f5f9; ${index % 2 === 1 ? "background: #f8fafc !important;" : ""}">
+            <td style="padding: 12px 14px; text-align: center; font-weight: 700; color: #64748b;">${index + 1}</td>
+            <td style="padding: 12px 14px; color: #334155; line-height: 1.5;">${escapeHtml(item)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  </div>
 
   <!-- 7. ENCERRAMENTO TÉCNICO -->
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">7. Encerramento Técnico</h2>
   <p style="line-height:1.6; color:#475569; margin-bottom:28px;">Para aumentar a precisão da análise, recomenda-se que o recrutador envie o teste de perfil comportamental do candidato sempre que disponível. Esse material complementa a leitura de fit cultural e fortalece a tomada de decisão final.</p>
 
   <!-- ASSINATURA E VALIDAÇÃO -->
-  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px; margin-bottom:28px;">Assinatura e validação</h2>
-  <p style="margin-bottom:32px;"><strong>Responsável pela Avaliação (RH/Recrutador):</strong> ${escapeHtml(recruiterName)}</p>
-  <p style="margin-bottom:32px;"><strong>Validação (Gestor Direto/Liderança):</strong> ${escapeHtml(validatorName)}</p>
-  <p style="margin-bottom:32px;"><strong>Aprovação Final (Diretoria/RH):</strong> ${escapeHtml(approverName)}</p>
+  <div style="margin-top: 36px; padding-top: 24px; border-top: 2px dashed #e2e8f0;">
+    <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 16px;">Assinatura e Validação Executiva</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px;">
+        <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 4px;">Recrutador / Avaliador</span>
+        <strong style="font-size: 14px; color: #0f172a;">${escapeHtml(recruiterName)}</strong>
+      </div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px;">
+        <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 4px;">Validação (Liderança Direta)</span>
+        <strong style="font-size: 14px; color: #0f172a;">${escapeHtml(validatorName)}</strong>
+      </div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px;">
+        <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 4px;">Aprovação Final (Diretoria / RH)</span>
+        <strong style="font-size: 14px; color: #0f172a;">${escapeHtml(approverName)}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Análise executiva confidencial gerada via Stacker AI.
+    </p>
+  </div>
 
 </section>
   `.trim();

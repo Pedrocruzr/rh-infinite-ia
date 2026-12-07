@@ -99,181 +99,521 @@ function improveQuestion(line: string) {
 }
 
 
-function buildModeloBaseSixBoxHtml() {
+function buildModeloBaseSixBoxHtml(raw?: Record<string, any>) {
+  const dateStr = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const empresa = String(raw?.nomeEmpresa || raw?.empresaNome || raw?.empresa || "Organização Contratante").trim();
+
   return `
-<section>
-  <h1>Questionário Base Six Box</h1>
-  <p>Este material foi estruturado para apoiar a aplicação do questionário Six Box na empresa, com organização visual adequada para leitura, uso interno e salvamento em Relatórios Stackers.</p>
+<style>
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+  }
+</style>
 
-  <h2>1. Orientação de uso</h2>
-  <p>Você pode utilizar este questionário no Google Forms ou no respondi.app.</p>
-  <p>Na área de Tutoriais da plataforma, há um vídeo explicando como montar, ajustar e aplicar esse material.</p>
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
-  <h2>2. Identificação inicial</h2>
-  <ul>
-    <li>Nome da empresa</li>
-    <li>Área ou setor do colaborador</li>
-    <li>Cargo</li>
-    <li>Tempo de empresa</li>
-  </ul>
+  <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Stacker de Diagnóstico • Instrumento Metodológico Six Box</p>
+    <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Caderno de Coleta &amp; Questionário Base Six Box</h1>
+    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">${escapeHtml(empresa)} • Modelo Organizacional de Marvin Weisbord • Emitido em ${dateStr}</p>
+    <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 13px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Protocolo Oficial de Coleta e Diagnóstico Organizacional
+    </div>
+  </div>
 
-  <h2>3. Escala de resposta</h2>
-  <p>Utilize uma escala de 1 a 10, onde:</p>
-  <ul>
-    <li>1 = muito ruim ou discordo totalmente</li>
-    <li>10 = excelente ou concordo totalmente</li>
-  </ul>
+  <!-- AVISO DE GOVERNANÇA / DIRETRIZ METODOLÓGICA -->
+  <div style="background: #f0f9ff !important; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 12px; padding: 14px 18px; margin-bottom: 28px; color: #0369a1; font-size: 13px; line-height: 1.6; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <strong>Diretriz Metodológica:</strong> Este material foi desenvolvido pelo Stacker de Diagnóstico com base no modelo Six Box de Marvin Weisbord para operacionalizar a coleta de percepções dos colaboradores. Os dados colhidos por meio deste questionário servem de entrada direta para o <strong>Analista de Diagnóstico Six Box</strong> da plataforma, viabilizando o cálculo de médias, mapas de calor e plano de ação estruturado.
+  </div>
 
-  <h2>4. Estrutura sugerida do questionário</h2>
+  <!-- METADADOS E PARÂMETROS DE APLICAÇÃO -->
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:32px; display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Instrumento</span>
+      <strong style="color:#0f172a; font-size:14px;">Questionário Diagnóstico Six Box</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Metodologia Base</span>
+      <strong style="color:#0f172a; font-size:14px;">Modelo de Weisbord (6 Dimensões)</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Régua Psicométrica</span>
+      <strong style="color:#0f172a; font-size:14px;">Escala Linear de 1 a 10</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Garantia de Sigilo</span>
+      <strong style="color:#0f172a; font-size:14px;">100% Anônimo (Recomendado)</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Plataformas Homologadas</span>
+      <strong style="color:#0f172a; font-size:14px;">Google Forms / respondi.app</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Próxima Etapa</span>
+      <strong style="color:#0f172a; font-size:14px;">Agente Analista Six Box</strong>
+    </div>
+  </div>
 
-  <h3>1.1 Propósito</h3>
-  <ul>
-    <li>Os objetivos da empresa são claros para mim?</li>
-    <li>Eu entendo o que a empresa espera alcançar?</li>
-    <li>Sei como meu trabalho contribui para os objetivos da empresa?</li>
-  </ul>
+  <!-- SEÇÃO 1: GUIA OPERACIONAL DE IMPLEMENTAÇÃO -->
+  <h2 style="font-size:18px; font-weight:700; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:36px; margin-bottom:12px;">1. Guia Operacional de Implementação e Boas Práticas</h2>
+  <p style="margin:0 0 20px 0; color:#64748b; font-size:14px; line-height:1.6;">Diretrizes práticas para configurar a pesquisa digital e assegurar a máxima sinceridade e engajamento dos participantes:</p>
 
-  <h3>1.2 Estrutura</h3>
-  <ul>
-    <li>As responsabilidades do meu cargo são claras?</li>
-    <li>Existe boa organização das atividades na minha área?</li>
-    <li>O trabalho é distribuído de forma lógica entre as pessoas?</li>
-    <li>Existe coerência entre o que deve ser feito e o que realmente é feito?</li>
-  </ul>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-bottom:32px;">
+    
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-size:15px; font-weight:700; color:#0f172a; margin:0;">1.1 Escolha da Plataforma</h3>
+        <span style="font-size:11px; font-weight:700; color:#0284c7; background:#e0f2fe; padding:2px 10px; border-radius:12px; text-transform:uppercase;">Passo 1</span>
+      </div>
+      <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Crie um novo formulário no <strong>Google Forms</strong> ou no <strong>respondi.app</strong>. Ambas as plataformas contam com layout mobile responsivo e exportação simplificada em planilha.</p>
+    </div>
 
-  <h3>1.3 Relacionamento</h3>
-  <ul>
-    <li>Há boa colaboração entre as pessoas da equipe?</li>
-    <li>Existe boa comunicação entre áreas?</li>
-    <li>Os conflitos são tratados de forma adequada?</li>
-    <li>As pessoas conseguem trabalhar bem juntas?</li>
-    <li>Os papéis de cada um são compatíveis com a prática?</li>
-    <li>A equipe recebe desenvolvimento adequado?</li>
-  </ul>
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-size:15px; font-weight:700; color:#0f172a; margin:0;">1.2 Demografia Não Identificável</h3>
+        <span style="font-size:11px; font-weight:700; color:#0284c7; background:#e0f2fe; padding:2px 10px; border-radius:12px; text-transform:uppercase;">Passo 2</span>
+      </div>
+      <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Colete apenas variáveis coletivas de corte: <em>Área/Departamento</em>, <em>Tempo de Empresa</em> e <em>Nível de Cargo</em>. <strong>Nunca colete nomes ou e-mails</strong> para garantir total confidencialidade.</p>
+    </div>
 
-  <h3>1.4 Recompensa</h3>
-  <ul>
-    <li>Meu salário é compatível com o trabalho que realizo?</li>
-    <li>Existe justiça na forma como a empresa recompensa as pessoas?</li>
-    <li>A empresa reconhece os resultados alcançados?</li>
-    <li>Existem oportunidades de crescimento pessoal?</li>
-    <li>Existem oportunidades de promoção?</li>
-  </ul>
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-size:15px; font-weight:700; color:#0f172a; margin:0;">1.3 Escala Linear Padronizada</h3>
+        <span style="font-size:11px; font-weight:700; color:#0284c7; background:#e0f2fe; padding:2px 10px; border-radius:12px; text-transform:uppercase;">Passo 3</span>
+      </div>
+      <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Configure cada questão fechada na <strong>Escala Linear de 1 a 10</strong> (1 = Discordo Totalmente / Muito Ruim; 10 = Concordo Totalmente / Excelente), permitindo nuances analíticas precisas.</p>
+    </div>
 
-  <h3>1.5 Liderança</h3>
-  <ul>
-    <li>Meu líder ou supervisor se comunica bem com a equipe?</li>
-    <li>Existe apoio adequado da liderança?</li>
-    <li>A relação entre líder e equipe é positiva?</li>
-    <li>As lideranças se comunicam bem entre si?</li>
-    <li>Recebo feedbacks úteis?</li>
-    <li>A liderança demonstra boa gestão de pessoas?</li>
-    <li>Meu supervisor tem preparo para liderar?</li>
-  </ul>
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-size:15px; font-weight:700; color:#0f172a; margin:0;">1.4 Período de Aplicação</h3>
+        <span style="font-size:11px; font-weight:700; color:#0284c7; background:#e0f2fe; padding:2px 10px; border-radius:12px; text-transform:uppercase;">Passo 4</span>
+      </div>
+      <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Estipule um ciclo de coleta de <strong>5 a 7 dias úteis</strong> com comunicação inicial da liderança e 2 lembretes formais, almejando uma adesão representativa superior a 75%.</p>
+    </div>
 
-  <h3>1.6 Mecanismos de apoio</h3>
-  <ul>
-    <li>A empresa possui processos bem definidos?</li>
-    <li>Existem políticas que ajudam no trabalho?</li>
-    <li>O planejamento e o controle funcionam bem?</li>
-    <li>Os mecanismos de avaliação ajudam a melhorar o desempenho?</li>
-  </ul>
+  </div>
 
-  <h3>1.7 Responsabilidade</h3>
-  <ul>
-    <li>As pessoas demonstram comprometimento com as atividades?</li>
-    <li>Existe senso de responsabilidade no trabalho?</li>
-    <li>Há foco real em alcançar resultados?</li>
-  </ul>
+  <!-- SEÇÃO 2: RÉGUA PSICOMÉTRICA DE AVALIAÇÃO -->
+  <h2 style="font-size:18px; font-weight:700; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:36px; margin-bottom:12px;">2. Régua Psicométrica e Zonas de Maturidade (Escala 1 a 10)</h2>
+  <p style="margin:0 0 20px 0; color:#64748b; font-size:14px; line-height:1.6;">Critérios objetivos que orientam a interpretação e a estratificação das médias calculadas para cada dimensão:</p>
 
-  <h2>5. Pergunta aberta</h2>
-  <p>Na sua percepção, qual é hoje o principal ponto que mais precisa ser melhorado na empresa?</p>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:32px;">
+    
+    <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:16px; text-align:center;">
+      <span style="font-size:11px; font-weight:700; color:#b91c1c; text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:4px;">Zona Crítica</span>
+      <strong style="color:#991b1b; font-size:22px; display:block; margin-bottom:6px;">1,0 a 3,9</strong>
+      <p style="margin:0; font-size:12.5px; color:#7f1d1d; line-height:1.4;">Forte insatisfação, desalinhamento estrutural ou risco de perda de talentos e produtividade.</p>
+    </div>
+
+    <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:16px; text-align:center;">
+      <span style="font-size:11px; font-weight:700; color:#b45309; text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:4px;">Zona de Atenção</span>
+      <strong style="color:#92400e; font-size:22px; display:block; margin-bottom:6px;">4,0 a 5,9</strong>
+      <p style="margin:0; font-size:12.5px; color:#78350f; line-height:1.4;">Vulnerabilidade perceptível. A prática funciona parcialmente, porém gera atritos e desgastes operacionais.</p>
+    </div>
+
+    <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:16px; text-align:center;">
+      <span style="font-size:11px; font-weight:700; color:#047857; text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:4px;">Zona de Conformidade</span>
+      <strong style="color:#065f46; font-size:22px; display:block; margin-bottom:6px;">6,0 a 7,9</strong>
+      <p style="margin:0; font-size:12.5px; color:#064e3b; line-height:1.4;">Prática estável e aprovada pela maioria. Atende aos requisitos operacionais com equilíbrio.</p>
+    </div>
+
+    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:16px; text-align:center;">
+      <span style="font-size:11px; font-weight:700; color:#1d4ed8; text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:4px;">Zona de Excelência</span>
+      <strong style="color:#1e40af; font-size:22px; display:block; margin-bottom:6px;">8,0 a 10,0</strong>
+      <p style="margin:0; font-size:12.5px; color:#1e3a8a; line-height:1.4;">Ponto forte consolidado. Prática de referência que impulsiona o clima e a performance da organização.</p>
+    </div>
+
+  </div>
+
+  <!-- SEÇÃO 3: CADERNO DE QUESTÕES DO MODELO SIX BOX -->
+  <h2 style="font-size:18px; font-weight:700; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:36px; margin-bottom:12px;">3. Caderno Oficial de Questões por Dimensão Six Box</h2>
+  <p style="margin:0 0 20px 0; color:#64748b; font-size:14px; line-height:1.6;">Relação oficial de questões calibradas para inclusão no formulário de pesquisa da organização:</p>
+
+  <div style="display:flex; flex-direction:column; gap:20px; margin-bottom:32px;">
+
+    <!-- 3.1 PROPÓSITO -->
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #8e44ad; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">3.1 Dimensão: Propósito</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Avalia a clareza dos objetivos da organização, o entendimento da visão de futuro e a conexão do trabalho individual com as metas macro.</p>
+        </div>
+        <span style="font-size:11px; font-weight:700; color:#8e44ad; background:#f3e8ff; padding:4px 12px; border-radius:12px; text-transform:uppercase; white-space:nowrap;">3 Questões</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">1. Os objetivos gerais e metas estratégicas da empresa são comunicados com clareza para mim?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">2. Eu compreendo com clareza o que a organização espera alcançar no curto e médio prazo?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">3. Sei de que maneira o meu trabalho diário contribui diretamente para os resultados da empresa?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.2 ESTRUTURA -->
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">3.2 Dimensão: Estrutura</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Avalia como as atividades são distribuídas, a clareza de papéis funcionais e a coerência entre o planejado e o praticado.</p>
+        </div>
+        <span style="font-size:11px; font-weight:700; color:#0284c7; background:#e0f2fe; padding:4px 12px; border-radius:12px; text-transform:uppercase; white-space:nowrap;">4 Questões</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">4. As atribuições e responsabilidades do meu cargo estão claramente delimitadas e alinhadas?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">5. Existe uma boa organização e fluidez na execução das rotinas dentro da minha área?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">6. O volume de demandas e atividades é distribuído de forma lógica e equilibrada entre os membros da equipe?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">7. Há coerência entre o que a empresa estabelece formalmente e o que de fato acontece na rotina de trabalho?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.3 RELACIONAMENTO -->
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #059669; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">3.3 Dimensão: Relacionamento</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Avalia o nível de confiança mútua, colaboração intra e interdepartamental e a maturidade na gestão de divergências.</p>
+        </div>
+        <span style="font-size:11px; font-weight:700; color:#059669; background:#d1fae5; padding:4px 12px; border-radius:12px; text-transform:uppercase; white-space:nowrap;">4 Questões</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">8. Há cooperação ativa e espírito de apoio contínuo entre os integrantes da minha equipe?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">9. A comunicação e a integração entre diferentes departamentos acontecem com agilidade e transparência?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">10. Quando surgem conflitos ou opiniões divergentes, eles são tratados com respeito e de forma construtiva?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">11. A convivência diária no ambiente de trabalho promove o respeito mútuo e um clima profissional sadio?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.4 RECOMPENSA -->
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #d97706; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">3.4 Dimensão: Recompensa</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Avalia o senso de equidade salarial, o reconhecimento moral e material e a percepção de oportunidades de progressão profissional.</p>
+        </div>
+        <span style="font-size:11px; font-weight:700; color:#d97706; background:#fef3c7; padding:4px 12px; border-radius:12px; text-transform:uppercase; white-space:nowrap;">4 Questões</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">12. Considero minha remuneração condizente com as atividades, responsabilidades e complexidade da minha função?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">13. Percebo justiça, clareza e transparência na forma como a organização recompensa e incentiva os profissionais?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">14. O empenho demonstrado e os resultados atingidos são formalmente reconhecidos e valorizados pela gestão?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">15. A empresa oferece perspectivas reais e estruturadas de promoção, aprendizado e avanço de carreira?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.5 LIDERANÇA -->
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #dc2626; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">3.5 Dimensão: Liderança</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Avalia o papel articulador dos líderes em alinhar as caixas do modelo, fornecer direcionamento claro e apoiar os colaboradores.</p>
+        </div>
+        <span style="font-size:11px; font-weight:700; color:#dc2626; background:#fee2e2; padding:4px 12px; border-radius:12px; text-transform:uppercase; white-space:nowrap;">4 Questões</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">16. Minha liderança direta se comunica com clareza, previsibilidade e transparência com a equipe?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">17. Recebo suporte e orientações consistentes da minha liderança para executar minhas metas e tarefas?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">18. A postura e a conduta da liderança inspiram confiança e demonstram preparo na condução de pessoas?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">19. Recebo feedbacks construtivos e acionáveis com regularidade para direcionar o meu desenvolvimento?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.6 MECANISMOS DE APOIO -->
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0d9488; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">3.6 Dimensão: Mecanismos de Apoio</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Avalia os processos de trabalho, infraestrutura tecnológica, sistemas e ferramentas de gestão que dão suporte à operação.</p>
+        </div>
+        <span style="font-size:11px; font-weight:700; color:#0d9488; background:#ccfbf1; padding:4px 12px; border-radius:12px; text-transform:uppercase; white-space:nowrap;">4 Questões</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">20. A empresa conta com processos bem definidos, rotinas e fluxos operacionais que facilitam o dia a dia?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">21. As ferramentas de trabalho, sistemas digitais e equipamentos disponibilizados atendem com eficácia às demandas?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">22. As políticas internas e normas da empresa oferecem segurança e agilidade para a tomada de decisões?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">23. Os mecanismos de planejamento, acompanhamento de metas e avaliação contribuem para o aprimoramento contínuo?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.7 RESPONSABILIDADE & COMPROMETIMENTO -->
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #4f46e5; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">3.7 Dimensão Complementar: Responsabilidade &amp; Comprometimento</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Avalia o senso de ownership, o foco em qualidade e o compromisso ético dos times na superação dos desafios operacionais.</p>
+        </div>
+        <span style="font-size:11px; font-weight:700; color:#4f46e5; background:#e0e7ff; padding:4px 12px; border-radius:12px; text-transform:uppercase; white-space:nowrap;">3 Questões</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">24. Os profissionais da minha equipe demonstram alto nível de compromisso e pontualidade com as entregas?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">25. As pessoas assumem com maturidade a responsabilidade por seus resultados e buscam resolver imprevistos?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-size:13.5px; color:#1e293b; font-weight:500;">26. Existe um foco real e compartilhado de toda a equipe em alcançar altos padrões de qualidade e excelência?</span>
+          <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.8 PERGUNTA ABERTA QUALITATIVA -->
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #475569; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">3.8 Pergunta Aberta Qualitativa (Discursiva)</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Espaço confidencial para captação espontânea de percepções, sugestões práticas e detecção de pontos cegos.</p>
+        </div>
+        <span style="font-size:11px; font-weight:700; color:#475569; background:#f1f5f9; padding:4px 12px; border-radius:12px; text-transform:uppercase; white-space:nowrap;">Texto Livre</span>
+      </div>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px; font-size:13.5px; color:#1e293b; line-height:1.6; font-style:italic;">
+        “Na sua percepção profissional, qual é hoje a principal oportunidade de melhoria que a empresa deve priorizar para alavancar a eficiência das rotinas e o bem-estar dos colaboradores?”
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SEÇÃO 4: INTEGRAÇÃO COM O ANALISTA SIX BOX -->
+  <h2 style="font-size:18px; font-weight:700; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:36px; margin-bottom:12px;">4. Próxima Etapa: Protocolo de Diagnóstico Automatizado</h2>
+  <p style="margin:0 0 20px 0; color:#64748b; font-size:14px; line-height:1.6;">Como processar as respostas colhidas e transformá-las em inteligência estratégica no Stacker:</p>
+
+  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0f172a; border-radius:12px; padding:20px; line-height:1.7; color:#334155; font-size:13.5px; margin-bottom:28px;">
+    <p style="margin:0 0 10px 0; font-weight:700; color:#0f172a;">Fluxo de Integração com o Squad de Diagnóstico Stacker:</p>
+    <ol style="margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px;">
+      <li>Ao concluir a janela de coleta no Google Forms ou respondi.app, exporte a planilha de respostas nos formatos <strong>CSV</strong> ou <strong>Excel</strong>.</li>
+      <li>Acesse o <strong>Analista de Diagnóstico Six Box</strong> na plataforma Stacker.</li>
+      <li>Envie a planilha consolidada para processamento psicométrico e computacional imediato.</li>
+      <li>O agente gerará o <strong>Gráfico Radar das 6 Dimensões</strong>, o mapa de dispersão de notas, os pontos de incongruência sistêmica e o <strong>Plano de Ação Executivo (30, 60 e 90 dias)</strong>.</li>
+    </ol>
+  </div>
+
+  <!-- RODAPÉ INSTITUCIONAL -->
+  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 20px; font-size:11px; color:#64748b; text-align:center; margin-top:36px;">
+    Stackers System • Protocolo de Diagnóstico Six Box • Documento Estritamente Confidencial
+  </div>
+
 </section>
 `.trim();
 }
 
-function buildQuestionarioMelhoradoHtml(_texto: string) {
+function buildQuestionarioMelhoradoHtml(texto: string, raw?: Record<string, any>) {
+  const dateStr = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const empresa = String(raw?.nomeEmpresa || raw?.empresaNome || raw?.empresa || "Organização Contratante").trim();
+
+  const lines = splitLines(texto);
+  const rawQuestions = lines
+    .map((line) => cleanQuestion(line))
+    .filter((q) => q.length > 5);
+
+  const improvedQuestions = (rawQuestions.length > 0 ? rawQuestions : [
+    "Os objetivos e metas estratégicas da empresa são comunicados com clareza para mim?",
+    "As atribuições e responsabilidades do meu cargo estão claramente delimitadas e alinhadas?",
+    "Há um ambiente de colaboração e apoio contínuo entre os integrantes da equipe?",
+    "Minha remuneração é compatível com o nível de responsabilidade e complexidade das minhas funções?",
+    "Minha liderança imediata se comunica com clareza, previsibilidade e transparência?",
+    "As ferramentas, sistemas e recursos de trabalho atendem com eficácia às demandas do cargo?",
+    "Existe comprometimento genuíno da equipe com a qualidade das entregas e os resultados da área?"
+  ]).map((q) => improveQuestion(q));
+
+  const questionsHtml = improvedQuestions
+    .map((q, idx) => `
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px;">
+        <span style="font-size:13.5px; color:#1e293b; font-weight:500;">${idx + 1}. ${escapeHtml(q)}</span>
+        <span style="font-size:11px; font-weight:700; color:#475569; background:#e2e8f0; padding:3px 10px; border-radius:12px; white-space:nowrap;">Escala 1 a 10</span>
+      </div>
+    `)
+    .join("");
+
   return `
-<section>
-  <h1>Questionário Revisado e Melhorado para Aplicação</h1>
-  <p>O material enviado foi revisado com foco em correção gramatical, melhoria de clareza, ajuste de estrutura e melhor leitura para os colaboradores.</p>
+<style>
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+  }
+</style>
 
-  <h2>1. Versão aprimorada do questionário</h2>
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
-  <h3>1.1 Propósito</h3>
-  <ul>
-    <li>Os objetivos da empresa são claros para mim.</li>
-    <li>Eu entendo o que a empresa espera alcançar.</li>
-    <li>Sei como meu trabalho contribui para os objetivos da empresa.</li>
-  </ul>
+  <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Stacker de Diagnóstico • Revisão Metodológica &amp; Alinhamento Psicométrico</p>
+    <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Questionário Revisado &amp; Estruturado Six Box</h1>
+    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">${escapeHtml(empresa)} • Versão Aprimorada para Aplicação Corporativa • Emitido em ${dateStr}</p>
+    <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 13px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Questionário Otimizado para Aplicação Operacional
+    </div>
+  </div>
 
-  <h3>1.2 Estrutura</h3>
-  <ul>
-    <li>As responsabilidades do meu cargo são claras.</li>
-    <li>Existe boa organização das atividades na minha área.</li>
-    <li>O trabalho é distribuído de forma lógica entre as pessoas.</li>
-    <li>Existe coerência entre o que deve ser feito e o que realmente é feito.</li>
-  </ul>
+  <!-- AVISO DE GOVERNANÇA / DIRETRIZ -->
+  <div style="background: #f0f9ff !important; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 12px; padding: 14px 18px; margin-bottom: 28px; color: #0369a1; font-size: 13px; line-height: 1.6; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <strong>Diretriz de Revisão:</strong> O material submetido foi rigorosamente tratado pelo Stacker de Diagnóstico. Foram aplicadas correções de sintaxe, neutralidade de tom, eliminação de viés indutivo e conversão psicométrica para a escala linear de 1 a 10, viabilizando o processamento direto pelo <strong>Analista de Diagnóstico Six Box</strong>.
+  </div>
 
-  <h3>1.3 Relacionamento</h3>
-  <ul>
-    <li>Há boa colaboração entre as pessoas da equipe.</li>
-    <li>Existe boa comunicação entre áreas.</li>
-    <li>Os conflitos são tratados de forma adequada.</li>
-    <li>As pessoas conseguem trabalhar bem juntas.</li>
-    <li>Os papéis de cada um são compatíveis com a prática.</li>
-    <li>A equipe recebe desenvolvimento adequado.</li>
-  </ul>
+  <!-- METADADOS E PARÂMETROS -->
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:32px; display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Total de Questões</span>
+      <strong style="color:#0f172a; font-size:14px;">${improvedQuestions.length} Itens Calibrados</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Status da Revisão</span>
+      <strong style="color:#0f172a; font-size:14px;">100% Validado e Padronizado</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Régua Psicométrica</span>
+      <strong style="color:#0f172a; font-size:14px;">Escala Linear de 1 a 10</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Garantia de Sigilo</span>
+      <strong style="color:#0f172a; font-size:14px;">100% Anônimo (Recomendado)</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Plataformas Compatíveis</span>
+      <strong style="color:#0f172a; font-size:14px;">Google Forms / respondi.app</strong>
+    </div>
+    <div>
+      <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:600; display:block;">Destino dos Dados</span>
+      <strong style="color:#0f172a; font-size:14px;">Agente Analista Six Box</strong>
+    </div>
+  </div>
 
-  <h3>1.4 Recompensa</h3>
-  <ul>
-    <li>Meu salário é compatível com o trabalho que realizo.</li>
-    <li>Existe justiça na forma como a empresa recompensa as pessoas.</li>
-    <li>A empresa reconhece os resultados alcançados.</li>
-    <li>Existem oportunidades de crescimento pessoal.</li>
-    <li>Existem oportunidades de promoção.</li>
-  </ul>
+  <!-- SEÇÃO 1: AUDITORIA DAS MELHORIAS APLICADAS -->
+  <h2 style="font-size:18px; font-weight:700; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:36px; margin-bottom:12px;">1. Auditoria das Melhorias Metodológicas Aplicadas</h2>
+  <p style="margin:0 0 20px 0; color:#64748b; font-size:14px; line-height:1.6;">Principais tratamentos realizados para adequar o material original às normas técnicas do modelo Six Box:</p>
 
-  <h3>1.5 Liderança</h3>
-  <ul>
-    <li>Meu líder ou supervisor se comunica bem com a equipe.</li>
-    <li>Existe apoio adequado da liderança.</li>
-    <li>A relação entre líder e equipe é positiva.</li>
-    <li>As lideranças se comunicam bem entre si.</li>
-    <li>Recebo feedbacks úteis.</li>
-    <li>A liderança demonstra boa gestão de pessoas.</li>
-    <li>Meu supervisor tem preparo para liderar.</li>
-  </ul>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-bottom:32px;">
+    
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #059669; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <h3 style="font-size:14px; font-weight:700; color:#0f172a; margin:0 0 8px 0; text-transform:uppercase;">Calibração da Escala</h3>
+      <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Todas as perguntas foram convertidas para a escala linear de 1 a 10, eliminando dicotomias (sim/não) e permitindo apurar médias e dispersões estatísticas confiáveis.</p>
+    </div>
 
-  <h3>1.6 Mecanismos de apoio</h3>
-  <ul>
-    <li>A empresa possui processos bem definidos.</li>
-    <li>Existem políticas que ajudam no trabalho.</li>
-    <li>O planejamento e o controle funcionam bem.</li>
-    <li>Os mecanismos de avaliação ajudam a melhorar o desempenho.</li>
-  </ul>
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <h3 style="font-size:14px; font-weight:700; color:#0f172a; margin:0 0 8px 0; text-transform:uppercase;">Neutralidade e Eliminação de Viés</h3>
+      <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Reescreveu-se enunciados que continham juízo de valor prévio ou indução de resposta, assegurando que o colaborador responda com total liberdade e fidelidade.</p>
+    </div>
 
-  <h3>1.7 Responsabilidade</h3>
-  <ul>
-    <li>As pessoas demonstram comprometimento com as atividades.</li>
-    <li>Existe senso de responsabilidade no trabalho.</li>
-    <li>Há foco real em alcançar resultados.</li>
-  </ul>
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #8e44ad; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <h3 style="font-size:14px; font-weight:700; color:#0f172a; margin:0 0 8px 0; text-transform:uppercase;">Clareza e Fluidez de Leitura</h3>
+      <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Ajuste gramatical e terminológico completo, adotando linguagem executiva e acessível para qualquer nível hierárquico da organização.</p>
+    </div>
 
-  <h2>2. Melhorias aplicadas</h2>
-  <ul>
-    <li>Correção gramatical e textual</li>
-    <li>Melhoria de clareza nas perguntas</li>
-    <li>Ajuste da estrutura para facilitar a aplicação</li>
-    <li>Melhoria de leitura para os colaboradores</li>
-  </ul>
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #d97706; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+      <h3 style="font-size:14px; font-weight:700; color:#0f172a; margin:0 0 8px 0; text-transform:uppercase;">Compatibilidade Six Box</h3>
+      <p style="margin:0; font-size:13px; color:#475569; line-height:1.6;">Estruturação técnica alinhada às 6 caixas de Weisbord, viabilizando cruzamento direto de dados com o Analista Six Box da plataforma.</p>
+    </div>
 
-  <h2>3. Orientação de uso</h2>
-  <p>Você pode aplicar esse questionário no Google Forms ou no respondi.app.</p>
-  <p>Na área de Tutoriais da plataforma, há um vídeo explicando como estruturar esse material para aplicação.</p>
+  </div>
 
-  <h2>4. Observação técnica</h2>
-  <p>A versão final foi organizada para tornar a leitura mais objetiva, padronizada e adequada ao preenchimento pelos colaboradores.</p>
+  <!-- SEÇÃO 2: VERSÃO REVISADA DAS PERGUNTAS -->
+  <h2 style="font-size:18px; font-weight:700; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:36px; margin-bottom:12px;">2. Versão Revisada e Pronta para Aplicação</h2>
+  <p style="margin:0 0 20px 0; color:#64748b; font-size:14px; line-height:1.6;">Itens padronizados prontos para cópia e inserção no Google Forms ou no respondi.app:</p>
+
+  <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.02); margin-bottom:32px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">Inventário de Questões Otimizadas</h3>
+      <span style="font-size:11px; font-weight:700; color:#0284c7; background:#e0f2fe; padding:4px 12px; border-radius:12px; text-transform:uppercase; white-space:nowrap;">${improvedQuestions.length} Itens</span>
+    </div>
+    ${questionsHtml}
+  </div>
+
+  <!-- SEÇÃO 3: PROTOCOLO DE ANÁLISE -->
+  <h2 style="font-size:18px; font-weight:700; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:36px; margin-bottom:12px;">3. Próxima Etapa: Diagnóstico com o Analista Six Box</h2>
+  <p style="margin:0 0 20px 0; color:#64748b; font-size:14px; line-height:1.6;">Fluxo recomendado para fechamento do ciclo diagnóstico:</p>
+
+  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0f172a; border-radius:12px; padding:20px; line-height:1.7; color:#334155; font-size:13.5px; margin-bottom:28px;">
+    <p style="margin:0 0 10px 0; font-weight:700; color:#0f172a;">Próximos passos operacionais:</p>
+    <ol style="margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px;">
+      <li>Transfira as perguntas revisadas acima para o seu formulário no <strong>Google Forms</strong> ou <strong>respondi.app</strong>.</li>
+      <li>Dispare para os colaboradores garantindo anonimato estrito.</li>
+      <li>Exporte a planilha final de respostas em formato <strong>CSV</strong> ou <strong>Excel</strong>.</li>
+      <li>Carregue a planilha no <strong>Analista de Diagnóstico Six Box</strong> da plataforma para processamento estatístico completo e plano de ação executivo.</li>
+    </ol>
+  </div>
+
+  <!-- RODAPÉ INSTITUCIONAL -->
+  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 20px; font-size:11px; color:#64748b; text-align:center; margin-top:36px;">
+    Stackers System • Protocolo de Diagnóstico Six Box • Documento Estritamente Confidencial
+  </div>
+
 </section>
 `.trim();
 }
@@ -283,10 +623,10 @@ export function buildColetorSixBoxReport(raw: Record<string, any>) {
   const temQuestionario = String(raw?.temQuestionario ?? "").trim().toLowerCase();
 
   if (temQuestionario === "sim" && textoUsuario) {
-    return buildQuestionarioMelhoradoHtml(textoUsuario);
+    return buildQuestionarioMelhoradoHtml(textoUsuario, raw);
   }
 
-  return buildModeloBaseSixBoxHtml();
+  return buildModeloBaseSixBoxHtml(raw);
 }
 
 function userSaysYes(texto: string): boolean {
@@ -536,7 +876,7 @@ export async function runAgent(input: any) {
         };
 
         const report = buildColetorSixBoxReport(finalSession);
-        const replyText = "Perfeito. Agora estou gerando um questionário para você usar como base para criar esse formulário. Após a criação e aplicação, utilize o nosso agente de diagnóstico.\n\n" + report;
+        const replyText = report;
 
         return {
           reply: replyText,
@@ -571,7 +911,7 @@ export async function runAgent(input: any) {
       };
 
       const report = buildColetorSixBoxReport(finalSession);
-      const replyText = "Perfeito. Agora estou gerando um questionário para você usar como base para criar esse formulário. Após a criação e aplicação, utilize o nosso agente de diagnóstico.\n\n" + report;
+      const replyText = report;
 
       return {
         reply: replyText,

@@ -489,10 +489,13 @@ export function buildAnalistaDiagnosticoSixBoxReport(rawAnswers: any) {
 
   if (items.length < 7) {
     return `
-<section style="background:#ffffff;border-radius:12px;padding:32px;color:#374151;text-align:center;">
-  <h1 style="font-size:24px;color:#1e293b;margin-bottom:16px;">Diagnóstico Organizacional Consolidado</h1>
-  <p style="font-size:14px;color:#64748b;">Não há base suficiente nas respostas enviadas pelo usuário para gerar uma análise válida.</p>
-  <p style="font-size:13px;color:#94a3b8;margin-top:8px;">Para continuar, envie um material compreensível com itens, dimensões e notas do questionário.</p>
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; text-align:center; font-family:system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 28px 20px; color: #ffffff !important; margin-bottom: 24px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <h1 style="font-size:24px; color:#ffffff !important; margin:0 0 8px; font-weight:800;">Diagnóstico Organizacional Consolidado</h1>
+    <p style="font-size:14px; color:#38bdf8 !important; margin:0;">Aguardando dados estruturados</p>
+  </div>
+  <p style="font-size:14px; color:#64748b; margin:0 0 8px;">Não há base suficiente nas respostas enviadas pelo usuário para gerar uma análise válida.</p>
+  <p style="font-size:13px; color:#94a3b8; margin:0;">Para continuar, envie um material compreensível com itens, dimensões e notas do questionário.</p>
 </section>
 `.trim();
   }
@@ -521,58 +524,107 @@ export function buildAnalistaDiagnosticoSixBoxReport(rawAnswers: any) {
 
   const closing = `O material analisado indica que a prioridade estratégica está nas dimensões com menor média, especialmente ${[...blockSummaries].sort((a, b) => a.media - b.media).slice(0, 3).map((b) => b.bloco).join(", ")}. Os blocos mais fortes devem ser preservados como base de sustentação da organização.`;
 
+  const dataAtual = new Date().toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+
+  const empresaNome = String(rawAnswers?.empresaNome ?? rawAnswers?.nomeEmpresa ?? "Organização Diagnosticada").trim();
+  const baseProcessada = String(rawAnswers?.baseProcessada ?? "Material de Coleta Consolidado").trim();
+
   return `
 <style>
   @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
     .page-break { page-break-after: always; break-after: page; }
     .no-break   { page-break-inside: avoid; break-inside: avoid; }
     section     { page-break-inside: avoid; break-inside: avoid; }
   }
 </style>
-<section style="background:#ffffff;border-radius:12px;padding:32px;color:#374151;font-family:Inter, sans-serif;box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
 
-  <!-- ══ CAPA ══════════════════════════════════════════════════════════════ -->
-  <div style="text-align:center;padding:32px 0 24px;border-bottom:3px solid #1a1a2e;margin-bottom:32px;">
-    <p style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;font-weight:600;">Diagnóstico Organizacional Six Box</p>
-    <h1 style="font-size:26px;margin:0 0 8px;color:#1e293b;font-weight:800;">Diagnóstico Organizacional Consolidado</h1>
-    <p style="font-size:15px;color:#475569;margin:0 0 4px;">Organização: <strong>${esc(rawAnswers?.empresaNome ?? "Minha Empresa")}</strong></p>
-    <p style="font-size:12px;color:#6b7280;">Gerado em ${new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}</p>
-    
-    <div style="margin-top:20px;display:inline-block;background:#1a1a2e;color:#fff;padding:10px 32px;border-radius:24px;font-size:14px;font-weight:700;">
-      Média Geral: ${mediaGeral.toFixed(1)} / 10
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+
+  <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      DIAGNÓSTICO ORGANIZACIONAL SIX BOX • MODELO DE WEISBORD
+    </p>
+    <h1 style="font-size: 28px; font-weight: 800; margin: 0 0 6px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Diagnóstico Organizacional Consolidado
+    </h1>
+    <p style="font-size: 18px; font-weight: 600; color: #38bdf8 !important; margin: 0 0 16px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      ${esc(empresaNome)}
+    </p>
+    <div style="margin-bottom: 12px;">
+      <span style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; font-size: 12px; font-weight: 700; padding: 4px 14px; border-radius: 20px; letter-spacing: 0.5px; text-transform: uppercase; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+        Média Geral: ${mediaGeral.toFixed(1)} / 10 • ${classify(mediaGeral)}
+      </span>
     </div>
+    <p style="font-size: 13px; color: #cbd5e1 !important; margin: 0; font-weight: 400; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Emitido em ${dataAtual} • Stacker Corporate Assessment
+    </p>
   </div>
 
-  <p style="font-size:11px;color:#6b7280;border-left:3px solid #cbd5e1;padding-left:10px;margin:20px 0 32px;">
-    Este relatório consolidado apresenta as percepções organizacionais baseadas nas dimensões do modelo Six Box adaptado.
+  <!-- CONTEXTO E METODOLOGIA -->
+  <div style="background: #f0f9ff; border-left: 4px solid #0284c7; border-radius: 8px; padding: 16px 20px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #0369a1; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      <strong>Diretriz Metodológica:</strong> Este relatório consolidado analisa o alinhamento e a maturidade da organização com base nas dimensões do modelo <strong>Six Box de Marvin Weisbord</strong> (Propósito, Estrutura, Relacionamento, Recompensa, Liderança, Mecanismos de Apoio e Responsabilidade), cruzando médias quantitativas por item, análise de percepção qualitativa e plano de ação estruturado para pontos críticos.
+    </p>
+  </div>
+
+  <!-- QUADRO DE METADADOS / KPIS EXECUTIVOS -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 32px;">
+    
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-align: center;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #64748b; margin: 0 0 4px; font-weight: 600;">Organização</p>
+      <p style="font-size: 15px; font-weight: 700; color: #0f172a; margin: 0; word-break: break-word;">${esc(empresaNome)}</p>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-align: center;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #64748b; margin: 0 0 4px; font-weight: 600;">Base Processada</p>
+      <p style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 0; word-break: break-word;">${esc(baseProcessada)}</p>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-align: center;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #64748b; margin: 0 0 4px; font-weight: 600;">Média Geral</p>
+      <p style="font-size: 18px; font-weight: 800; color: ${getClassificationColor(mediaGeral)}; margin: 0;">${mediaGeral.toFixed(1)} <span style="font-size: 12px; font-weight: 600; color: #64748b;">/ 10</span></p>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-align: center;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #64748b; margin: 0 0 4px; font-weight: 600;">Maior Fortaleza</p>
+      <p style="font-size: 14px; font-weight: 700; color: #16a34a; margin: 0;">${esc(melhor.bloco)} (${melhor.media.toFixed(1)})</p>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-align: center;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #64748b; margin: 0 0 4px; font-weight: 600;">Ponto Crítico</p>
+      <p style="font-size: 14px; font-weight: 700; color: ${getClassificationColor(pior.media)}; margin: 0;">${esc(pior.bloco)} (${pior.media.toFixed(1)})</p>
+    </div>
+
+  </div>
+
+  <!-- SEÇÃO 1: RESUMO EXECUTIVO -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    1. Resumo Executivo
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 16px; line-height: 1.5;">
+    Visão consolidada da média geral e percepção diagnóstica dos resultados da organização.
   </p>
 
-  <!-- ══ 1. RESUMO EXECUTIVO ════════════════════════════════════════════════ -->
-  <h2 style="font-size:18px;color:#1e293b;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-top:32px;font-weight:700;">1. Resumo Executivo</h2>
-  
-  <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
-    <tbody>
-      <tr>
-        <td style="padding:12px 16px;background:#f8fafc;font-weight:700;color:#334155;border-bottom:1px solid #e2e8f0;width:30%;">Base Processada</td>
-        <td style="padding:12px 16px;color:#475569;border-bottom:1px solid #e2e8f0;">${esc(rawAnswers?.baseProcessada ?? "Material enviado pelo usuário")}</td>
-      </tr>
-      <tr>
-        <td style="padding:12px 16px;background:#f8fafc;font-weight:700;color:#334155;border-bottom:1px solid #e2e8f0;">Média Geral</td>
-        <td style="padding:12px 16px;color:#1e293b;font-weight:bold;font-size:15px;border-bottom:1px solid #e2e8f0;">
-          <span style="color:${getClassificationColor(mediaGeral)};">${esc(mediaGeral.toFixed(1))} / 10</span>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:12px 16px;background:#f8fafc;font-weight:700;color:#334155;">Leitura Geral</td>
-        <td style="padding:12px 16px;color:#475569;line-height:1.5;">${esc(generalRead)}</td>
-      </tr>
-    </tbody>
-  </table>
+  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; border-radius: 10px; padding: 18px 20px; margin-bottom: 24px;">
+    <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #1e293b;">
+      <strong>Leitura Executiva:</strong> ${esc(generalRead)}
+    </p>
+  </div>
 
   <!-- Gauge SVG do Score Geral -->
-  <div style="margin:24px 0;text-align:center;background:#f8fafc;padding:20px;border-radius:8px;border:1px solid #e2e8f0;">
-    <p style="font-weight:700;margin-bottom:12px;font-size:14px;color:#1e293b;">Termômetro da Média Geral</p>
-    <div style="display:flex;justify-content:center;width:100%;margin-top:12px;">
+  <div style="margin: 20px 0 32px; text-align: center; background: #f8fafc; padding: 24px 20px; border-radius: 12px; border: 1px solid #e2e8f0;">
+    <p style="font-weight: 700; margin: 0 0 12px; font-size: 14px; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">Termômetro da Média Geral</p>
+    <div style="display: flex; justify-content: center; width: 100%; margin-top: 8px;">
       ${generateGaugeSvg(Math.round(mediaGeral * 10), [
         { from: 0,  to: 39,  color: "#f1948a", label: "Crítico" },
         { from: 39, to: 59,  color: "#f9e79f", label: "Atenção" },
@@ -584,218 +636,308 @@ export function buildAnalistaDiagnosticoSixBoxReport(rawAnswers: any) {
 
   <div class="page-break"></div>
 
-  <!-- ══ 2. BLOCOS E ITENS ═════════════════════════════════════════════════ -->
-  <h2 style="font-size:18px;color:#1e293b;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-top:32px;font-weight:700;">2. Blocos e Itens</h2>
-  
-  <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
-    <thead>
-      <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:25%;">Bloco</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:48%;">Item</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:12%;">Média</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:15%;">Classificação</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${items.map((i) => {
-        const color = getClassificationColor(i.nota);
-        return `
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:12px 16px;color:#334155;font-weight:600;">${esc(i.bloco)}</td>
-          <td style="padding:12px 16px;color:#475569;line-height:1.4;">${esc(i.item)}</td>
-          <td style="padding:12px 16px;font-weight:700;color:${color};">${esc(i.nota.toFixed(1))}</td>
-          <td style="padding:12px 16px;font-weight:700;color:${color};"><span style="background:${color}15;padding:4px 8px;border-radius:4px;font-size:11px;">${esc(classify(i.nota))}</span></td>
-        </tr>`;
-      }).join("")}
-    </tbody>
-  </table>
+  <!-- SEÇÃO 2: BLOCOS E ITENS -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    2. Detalhamento de Blocos e Itens Avaliados
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 16px; line-height: 1.5;">
+    Médias quantitativas e classificações obtidas em cada questão investigada.
+  </p>
 
-  <!-- ══ 3. ANÁLISE QUALITATIVA ═════════════════════════════════════════════ -->
-  <h2 style="font-size:18px;color:#1e293b;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-top:32px;font-weight:700;">3. Análise Qualitativa</h2>
+  <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 32px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+      <thead>
+        <tr style="background: #0f172a; color: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 22%;">Bloco</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 48%;">Item</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 14%; text-align: center;">Média</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 16%; text-align: center;">Classificação</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items
+          .map((i, idx) => {
+            const color = getClassificationColor(i.nota);
+            const rowBg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+            return `
+            <tr style="background: ${rowBg}; border-top: 1px solid #e2e8f0;">
+              <td style="padding: 12px 16px; color: #0f172a; font-weight: 600;">${esc(i.bloco)}</td>
+              <td style="padding: 12px 16px; color: #475569; line-height: 1.5;">${esc(i.item)}</td>
+              <td style="padding: 12px 16px; font-weight: 800; color: ${color}; text-align: center; font-size: 14px;">${esc(i.nota.toFixed(1))}</td>
+              <td style="padding: 12px 16px; text-align: center;">
+                <span style="background: ${color}15; color: ${color}; border: 1px solid ${color}30; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block;">
+                  ${esc(classify(i.nota))}
+                </span>
+              </td>
+            </tr>`;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  </div>
 
-  <h3 style="font-size:14px;color:#1e293b;margin:24px 0 8px;font-weight:700;">O que contribui para o bom ambiente</h3>
-  <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
-    <thead>
-      <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:50%;">Tema</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:15%;">Frequência</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:35%;">Leitura</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${(abertas.ambiente.length ? abertas.ambiente : ["Não informado na coleta"]).map((t, idx) => `
-      <tr style="border-bottom:1px solid #e2e8f0;">
-        <td style="padding:12px 16px;color:#475569;line-height:1.4;">${esc(t)}</td>
-        <td style="padding:12px 16px;color:#334155;font-weight:600;">${esc(abertas.ambiente.length ? Math.max(1, abertas.ambiente.length - idx) : 0)}</td>
-        <td style="padding:12px 16px;color:#64748b;">${esc(abertas.ambiente.length ? "Tema recorrente identificado." : "Sem menções diretas.")}</td>
-      </tr>`).join("")}
-    </tbody>
-  </table>
+  <!-- SEÇÃO 3: ANÁLISE QUALITATIVA -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    3. Análise Qualitativa das Respostas Abertas
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 16px; line-height: 1.5;">
+    Compilação dos comentários espontâneos e percepções dos colaboradores categorizadas por tema.
+  </p>
 
-  <h3 style="font-size:14px;color:#1e293b;margin:24px 0 8px;font-weight:700;">O que mais precisa melhorar</h3>
-  <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
-    <thead>
-      <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:50%;">Tema</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:15%;">Frequência</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:35%;">Leitura</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${(abertas.melhorar.length ? abertas.melhorar : ["Não informado na coleta"]).map((t, idx) => `
-      <tr style="border-bottom:1px solid #e2e8f0;">
-        <td style="padding:12px 16px;color:#475569;line-height:1.4;">${esc(t)}</td>
-        <td style="padding:12px 16px;color:#334155;font-weight:600;">${esc(abertas.melhorar.length ? Math.max(1, abertas.melhorar.length - idx) : 0)}</td>
-        <td style="padding:12px 16px;color:#64748b;">${esc(abertas.melhorar.length ? "Ponto crítico citado nas respostas." : "Sem menções diretas.")}</td>
-      </tr>`).join("")}
-    </tbody>
-  </table>
+  <h3 style="font-size: 14px; color: #0f172a; margin: 20px 0 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+    • O que contribui para o bom ambiente
+  </h3>
+  <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 24px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+      <thead>
+        <tr style="background: #0f172a; color: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 50%;">Tema</th>
+          <th style="padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 15%; text-align: center;">Frequência</th>
+          <th style="padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 35%;">Leitura Diagnóstica</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${(abertas.ambiente.length ? abertas.ambiente : ["Não informado na coleta"]).map((t, idx) => {
+          const rowBg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+          return `
+          <tr style="background: ${rowBg}; border-top: 1px solid #e2e8f0;">
+            <td style="padding: 12px 16px; color: #334155; line-height: 1.5; font-weight: 500;">${esc(t)}</td>
+            <td style="padding: 12px 16px; color: #0284c7; font-weight: 700; text-align: center;">${esc(abertas.ambiente.length ? Math.max(1, abertas.ambiente.length - idx) : 0)}</td>
+            <td style="padding: 12px 16px; color: #64748b;">${esc(abertas.ambiente.length ? "Tema recorrente identificado com impacto positivo." : "Sem menções diretas.")}</td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>
+  </div>
 
-  <h3 style="font-size:14px;color:#1e293b;margin:24px 0 8px;font-weight:700;">Sugestões de melhoria e destaques adicionais</h3>
-  <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
-    <thead>
-      <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:50%;">Tema / Comentário</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:15%;">Frequência</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:35%;">Leitura</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${(abertas.sugestoes.length ? abertas.sugestoes : ["Não informado na coleta"]).map((t, idx) => `
-      <tr style="border-bottom:1px solid #e2e8f0;">
-        <td style="padding:12px 16px;color:#475569;line-height:1.4;">${esc(t)}</td>
-        <td style="padding:12px 16px;color:#334155;font-weight:600;">${esc(abertas.sugestoes.length ? Math.max(1, abertas.sugestoes.length - idx) : 0)}</td>
-        <td style="padding:12px 16px;color:#64748b;">${esc(abertas.sugestoes.length ? "Sugestão prática de melhoria." : "Sem menções diretas.")}</td>
-      </tr>`).join("")}
-      ${(abertas.destaques.length ? abertas.destaques : []).map((t) => `
-      <tr style="border-bottom:1px solid #e2e8f0;">
-        <td style="padding:12px 16px;color:#475569;line-height:1.4;">${esc(t)}</td>
-        <td style="padding:12px 16px;color:#334155;font-weight:600;">1</td>
-        <td style="padding:12px 16px;color:#64748b;">Comentário adicional literal.</td>
-      </tr>`).join("")}
-    </tbody>
-  </table>
+  <h3 style="font-size: 14px; color: #0f172a; margin: 24px 0 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+    • O que mais precisa melhorar
+  </h3>
+  <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 24px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+      <thead>
+        <tr style="background: #0f172a; color: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 50%;">Tema</th>
+          <th style="padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 15%; text-align: center;">Frequência</th>
+          <th style="padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 35%;">Leitura Diagnóstica</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${(abertas.melhorar.length ? abertas.melhorar : ["Não informado na coleta"]).map((t, idx) => {
+          const rowBg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+          return `
+          <tr style="background: ${rowBg}; border-top: 1px solid #e2e8f0;">
+            <td style="padding: 12px 16px; color: #334155; line-height: 1.5; font-weight: 500;">${esc(t)}</td>
+            <td style="padding: 12px 16px; color: #e11d48; font-weight: 700; text-align: center;">${esc(abertas.melhorar.length ? Math.max(1, abertas.melhorar.length - idx) : 0)}</td>
+            <td style="padding: 12px 16px; color: #64748b;">${esc(abertas.melhorar.length ? "Ponto crítico citado como gargalo operacional/humano." : "Sem menções diretas.")}</td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size: 14px; color: #0f172a; margin: 24px 0 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+    • Sugestões de melhoria e destaques adicionais
+  </h3>
+  <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 32px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+      <thead>
+        <tr style="background: #0f172a; color: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 50%;">Tema / Comentário</th>
+          <th style="padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 15%; text-align: center;">Frequência</th>
+          <th style="padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 35%;">Leitura Diagnóstica</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${(abertas.sugestoes.length ? abertas.sugestoes : ["Não informado na coleta"]).map((t, idx) => {
+          const rowBg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+          return `
+          <tr style="background: ${rowBg}; border-top: 1px solid #e2e8f0;">
+            <td style="padding: 12px 16px; color: #334155; line-height: 1.5; font-weight: 500;">${esc(t)}</td>
+            <td style="padding: 12px 16px; color: #0f172a; font-weight: 700; text-align: center;">${esc(abertas.sugestoes.length ? Math.max(1, abertas.sugestoes.length - idx) : 0)}</td>
+            <td style="padding: 12px 16px; color: #64748b;">${esc(abertas.sugestoes.length ? "Sugestão prática de melhoria proposta pela base." : "Sem menções diretas.")}</td>
+          </tr>`;
+        }).join("")}
+        ${(abertas.destaques.length ? abertas.destaques : []).map((t, idx) => `
+        <tr style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+          <td style="padding: 12px 16px; color: #334155; line-height: 1.5; font-weight: 500;">${esc(t)}</td>
+          <td style="padding: 12px 16px; color: #0f172a; font-weight: 700; text-align: center;">1</td>
+          <td style="padding: 12px 16px; color: #64748b;">Comentário adicional literal registrado.</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+  </div>
 
   <div class="page-break"></div>
 
-  <!-- ══ 4. SIX BOX ADAPTADO (COM GRÁFICOS) ══════════════════════════════════ -->
-  <h2 style="font-size:18px;color:#1e293b;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-top:32px;font-weight:700;">4. Six Box Adaptado</h2>
-  
-  <p style="font-size:13px;color:#475569;margin-bottom:20px;">
-    O modelo Six Box categoriza o diagnóstico em dimensões organizacionais específicas. Abaixo, você confere a pontuação final de cada dimensão representada na tabela, no radar e no comparativo gráfico.
+  <!-- SEÇÃO 4: SIX BOX ADAPTADO (COM GRÁFICOS) -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    4. Análise Dimensional Six Box Adaptado
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 16px; line-height: 1.5;">
+    Maturidade organizacional mapeada nas dimensões estratégicas através de radar e comparativo de médias.
   </p>
 
   <!-- Gráficos de Radar e de Barras Comparativo -->
-  <div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:center;margin:32px 0;background:#f8fafc;padding:24px;border-radius:12px;border:1px solid #e2e8f0;">
-    <div style="text-align:center;flex:1;min-width:280px;max-width:340px;">
-      <p style="font-weight:700;font-size:12px;color:#1e293b;margin-bottom:16px;text-transform:uppercase;letter-spacing:1px;">Radar das Dimensões</p>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: center; margin: 20px 0 28px; background: #f8fafc; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0;">
+    <div style="text-align: center; flex: 1; min-width: 280px; max-width: 340px;">
+      <p style="font-weight: 700; font-size: 12px; color: #0f172a; margin: 0 0 16px; text-transform: uppercase; letter-spacing: 1px;">Radar das Dimensões</p>
       ${generateSixBoxRadarSvg(blockSummaries)}
     </div>
-    <div style="text-align:center;flex:1;min-width:300px;max-width:400px;">
-      <p style="font-weight:700;font-size:12px;color:#1e293b;margin-bottom:16px;text-transform:uppercase;letter-spacing:1px;">Comparativo de Médias</p>
+    <div style="text-align: center; flex: 1; min-width: 300px; max-width: 400px;">
+      <p style="font-weight: 700; font-size: 12px; color: #0f172a; margin: 0 0 16px; text-transform: uppercase; letter-spacing: 1px;">Comparativo de Médias</p>
       ${generateSixBoxBarChartSvg(blockSummaries)}
     </div>
   </div>
 
-  <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
-    <thead>
-      <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:40%;">Dimensão</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:30%;">Média Final</th>
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:30%;">Classificação</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${blockSummaries.map((b) => {
-        const color = getClassificationColor(b.media);
-        return `
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:12px 16px;color:#1e293b;font-weight:600;">
-            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${SIX_BOX_COLORS[b.bloco] || "#ccc"};margin-right:8px;"></span>
-            ${esc(b.bloco)}
-          </td>
-          <td style="padding:12px 16px;font-weight:700;color:${color};">${esc(b.media.toFixed(1))}</td>
-          <td style="padding:12px 16px;font-weight:700;color:${color};"><span style="background:${color}15;padding:4px 8px;border-radius:4px;font-size:11px;">${esc(b.classificacao)}</span></td>
-        </tr>`;
-      }).join("")}
-    </tbody>
-  </table>
+  <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 32px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+      <thead>
+        <tr style="background: #0f172a; color: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 40%;">Dimensão</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 30%; text-align: center;">Média Final</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 30%; text-align: center;">Classificação</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${blockSummaries
+          .map((b, idx) => {
+            const color = getClassificationColor(b.media);
+            const rowBg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+            return `
+            <tr style="background: ${rowBg}; border-top: 1px solid #e2e8f0;">
+              <td style="padding: 12px 16px; color: #0f172a; font-weight: 600;">
+                <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: ${SIX_BOX_COLORS[b.bloco] || "#ccc"}; margin-right: 8px;"></span>
+                ${esc(b.bloco)}
+              </td>
+              <td style="padding: 12px 16px; font-weight: 800; color: ${color}; text-align: center; font-size: 14px;">${esc(b.media.toFixed(1))}</td>
+              <td style="padding: 12px 16px; text-align: center;">
+                <span style="background: ${color}15; color: ${color}; border: 1px solid ${color}30; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block;">
+                  ${esc(b.classificacao)}
+                </span>
+              </td>
+            </tr>`;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  </div>
 
-  <!-- ══ 5. PLANO DE AÇÃO ═══════════════════════════════════════════════════ -->
-  <h2 style="font-size:18px;color:#1e293b;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-top:32px;font-weight:700;">5. Plano de Ação Estratégico</h2>
-  
-  <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:12px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
-    <thead>
-      <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
-        <th style="color:#1e293b;text-align:left;padding:10px 12px;font-weight:700;width:15%;">Fator</th>
-        <th style="color:#1e293b;text-align:left;padding:10px 12px;font-weight:700;width:18%;">Nota Diagnóstica</th>
-        <th style="color:#1e293b;text-align:left;padding:10px 12px;font-weight:700;width:20%;">Ação Proposta</th>
-        <th style="color:#1e293b;text-align:left;padding:10px 12px;font-weight:700;width:22%;">Etapas de Execução</th>
-        <th style="color:#1e293b;text-align:left;padding:10px 12px;font-weight:700;width:13%;">Grupo Focal</th>
-        <th style="color:#1e293b;text-align:left;padding:10px 12px;font-weight:700;width:12%;">Resultado Esperado</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${plano.map((p) => `
-      <tr style="border-bottom:1px solid #e2e8f0;">
-        <td style="padding:10px 12px;color:#1e293b;font-weight:700;">${esc(p.fator)}</td>
-        <td style="padding:10px 12px;color:#64748b;font-style:italic;">${esc(p.ponto)}</td>
-        <td style="padding:10px 12px;color:#334155;font-weight:600;">${esc(p.acao)}</td>
-        <td style="padding:10px 12px;color:#475569;line-height:1.4;">${esc(p.etapas)}</td>
-        <td style="padding:10px 12px;color:#334155;">${esc(p.grupo)}</td>
-        <td style="padding:10px 12px;color:#475569;line-height:1.4;">${esc(p.resultado)}</td>
-      </tr>`).join("")}
-    </tbody>
-  </table>
+  <!-- SEÇÃO 5: PLANO DE AÇÃO -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    5. Plano de Ação Estratégico
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 16px; line-height: 1.5;">
+    Direcionamento tático priorizado para as dimensões com médias abaixo do ponto de corte (6,0) ou plano de sustentação.
+  </p>
 
-  <!-- ══ 6. MAPAS E CALOR DOS ITENS ═════════════════════════════════════════ -->
-  <h2 style="font-size:18px;color:#1e293b;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-top:32px;font-weight:700;">6. Visualizações Detalhadas e Mapa de Calor</h2>
+  <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 32px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 12px;">
+      <thead>
+        <tr style="background: #0f172a; color: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 12px 14px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 14%;">Fator</th>
+          <th style="padding: 12px 14px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 16%;">Nota Diagnóstica</th>
+          <th style="padding: 12px 14px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 20%;">Ação Proposta</th>
+          <th style="padding: 12px 14px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 22%;">Etapas de Execução</th>
+          <th style="padding: 12px 14px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 14%;">Grupo Focal</th>
+          <th style="padding: 12px 14px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 14%;">Resultado Esperado</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${plano
+          .map((p, idx) => {
+            const rowBg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+            return `
+            <tr style="background: ${rowBg}; border-top: 1px solid #e2e8f0;">
+              <td style="padding: 12px 14px; color: #0f172a; font-weight: 700;">${esc(p.fator)}</td>
+              <td style="padding: 12px 14px; color: #64748b; font-style: italic;">${esc(p.ponto)}</td>
+              <td style="padding: 12px 14px; color: #0284c7; font-weight: 700;">${esc(p.acao)}</td>
+              <td style="padding: 12px 14px; color: #475569; line-height: 1.5;">${esc(p.etapas)}</td>
+              <td style="padding: 12px 14px; color: #334155; font-weight: 600;">${esc(p.grupo)}</td>
+              <td style="padding: 12px 14px; color: #475569; line-height: 1.5;">${esc(p.resultado)}</td>
+            </tr>`;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  </div>
 
-  <h3 style="font-size:14px;color:#1e293b;margin:24px 0 8px;font-weight:700;">Mapa de Calor dos Itens (Notas 1 a 10)</h3>
-  <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
-    <thead>
-      <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
-        <th style="color:#1e293b;text-align:left;padding:12px 16px;font-weight:700;width:30%;">Bloco</th>
-        <th style="color:#1e293b;text-align:center;padding:12px 16px;font-weight:700;width:13%;">Item 1</th>
-        <th style="color:#1e293b;text-align:center;padding:12px 16px;font-weight:700;width:13%;">Item 2</th>
-        <th style="color:#1e293b;text-align:center;padding:12px 16px;font-weight:700;width:13%;">Item 3</th>
-        <th style="color:#1e293b;text-align:center;padding:12px 16px;font-weight:700;width:13%;">Item 4</th>
-        <th style="color:#1e293b;text-align:center;padding:12px 16px;font-weight:700;width:18%;">Média Geral</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${matrix.map((m) => `
-      <tr style="border-bottom:1px solid #e2e8f0;">
-        <td style="padding:12px 16px;color:#1e293b;font-weight:600;">${esc(m.bloco)}</td>
-        ${m.notas.map((n) => {
-          if (!n) return `<td style="padding:12px 16px;text-align:center;color:#cbd5e1;">—</td>`;
-          const color = getClassificationColor(n);
-          return `<td style="padding:12px 16px;text-align:center;font-weight:700;color:${color};background:${color}08;">${esc(n.toFixed(1))}</td>`;
+  <!-- SEÇÃO 6: MAPAS E CALOR DOS ITENS -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    6. Visualizações Detalhadas e Mapa de Calor
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 16px; line-height: 1.5;">
+    Matriz de dispersão de notas para cada item dos blocos (escala de 1 a 10).
+  </p>
+
+  <h3 style="font-size: 14px; color: #0f172a; margin: 20px 0 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+    • Matriz de Calor dos Itens (Notas 1 a 10)
+  </h3>
+  <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 20px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+      <thead>
+        <tr style="background: #0f172a; color: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 30%;">Bloco</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 13%; text-align: center;">Item 1</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 13%; text-align: center;">Item 2</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 13%; text-align: center;">Item 3</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 13%; text-align: center;">Item 4</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; width: 18%; text-align: center;">Média Geral</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${matrix.map((m, idx) => {
+          const rowBg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+          return `
+          <tr style="background: ${rowBg}; border-top: 1px solid #e2e8f0;">
+            <td style="padding: 12px 16px; color: #0f172a; font-weight: 600;">${esc(m.bloco)}</td>
+            ${m.notas
+              .map((n) => {
+                if (!n) return `<td style="padding: 12px 16px; text-align: center; color: #cbd5e1;">—</td>`;
+                const color = getClassificationColor(n);
+                return `<td style="padding: 12px 16px; text-align: center; font-weight: 800; color: ${color}; background: ${color}0a;">${esc(n.toFixed(1))}</td>`;
+              })
+              .join("")}
+            <td style="padding: 12px 16px; text-align: center; font-weight: 800; color: ${getClassificationColor(m.media)}; background: #f1f5f9; border-left: 1px solid #e2e8f0;">${esc(m.media.toFixed(1))}</td>
+          </tr>`;
         }).join("")}
-        <td style="padding:12px 16px;text-align:center;font-weight:700;color:${getClassificationColor(m.media)};background:#f8fafc;border-left:1px solid #e2e8f0;">${esc(m.media.toFixed(1))}</td>
-      </tr>`).join("")}
-    </tbody>
-  </table>
+      </tbody>
+    </table>
+  </div>
 
-  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:20px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin: 20px 0 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
     <div>
-      <p style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin:0 0 2px;">Melhor ponto da matriz</p>
-      <p style="font-size:13px;color:#334155;font-weight:700;margin:0;">
-        ${esc(melhorPonto ? `${melhorPonto.bloco}, Item ${melhorPonto.item} = ` : "Não identificado")}
-        ${melhorPonto ? `<span style="color:${getClassificationColor(melhorPonto.valor)};">${melhorPonto.valor.toFixed(1)}</span>` : ""}
+      <p style="font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px; font-weight: 600;">Melhor ponto da matriz</p>
+      <p style="font-size: 14px; color: #0f172a; font-weight: 700; margin: 0;">
+        ${esc(melhorPonto ? `${melhorPonto.bloco} (Item ${melhorPonto.item})` : "Não identificado")}
+        ${melhorPonto ? ` • <span style="color: ${getClassificationColor(melhorPonto.valor)}; font-size: 16px;">${melhorPonto.valor.toFixed(1)}</span>` : ""}
       </p>
     </div>
     <div>
-      <p style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin:0 0 2px;">Pior ponto da matriz</p>
-      <p style="font-size:13px;color:#334155;font-weight:700;margin:0;">
-        ${esc(piorPonto ? `${piorPonto.bloco}, Item ${piorPonto.item} = ` : "Não identificado")}
-        ${piorPonto ? `<span style="color:${getClassificationColor(piorPonto.valor)};">${piorPonto.valor.toFixed(1)}</span>` : ""}
+      <p style="font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px; font-weight: 600;">Pior ponto da matriz</p>
+      <p style="font-size: 14px; color: #0f172a; font-weight: 700; margin: 0;">
+        ${esc(piorPonto ? `${piorPonto.bloco} (Item ${piorPonto.item})` : "Não identificado")}
+        ${piorPonto ? ` • <span style="color: ${getClassificationColor(piorPonto.valor)}; font-size: 16px;">${piorPonto.valor.toFixed(1)}</span>` : ""}
       </p>
     </div>
   </div>
 
-  <h3 style="font-size:14px;color:#1e293b;margin:24px 0 6px;font-weight:700;">Interpretação Final</h3>
-  <p style="font-size:13px;color:#475569;line-height:1.6;margin-bottom:0;">${esc(closing)}</p>
+  <h3 style="font-size: 14px; color: #0f172a; margin: 24px 0 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+    • Interpretação Final &amp; Recomendações
+  </h3>
+  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 24px;">
+    <p style="font-size: 14px; color: #334155; line-height: 1.7; margin: 0;">${esc(closing)}</p>
+  </div>
+
+    <!-- RODAPÉ INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Análise executiva confidencial gerada via Stacker AI.
+    </p>
+  </div>
 
 </section>
 `.trim();

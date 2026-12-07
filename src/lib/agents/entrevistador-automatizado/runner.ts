@@ -209,16 +209,16 @@ export function buildEntrevistadorAutomatizadoReport(
   const competencyRows = uniqueCompetencies
     .map((competency) => {
       const questionsHtml = competency.questions
-        .map((question, index) => `<div style="margin-bottom:4px;"><strong>${index + 1}.</strong> ${escapeHtml(question)}</div>`)
+        .map((question, index) => `<div style="margin-bottom:6px; line-height:1.5;"><strong style="color:#0284c7;">${index + 1}.</strong> ${escapeHtml(question)}</div>`)
         .join("");
 
       return `
-<tr style="border-bottom:1px solid #f1f5f9;">
-  <td style="padding:12px 10px; font-weight:700; color:#0f172a;">${escapeHtml(competency.canonical)}</td>
-  <td style="padding:12px 10px; color:#475569; font-size:13px;">${escapeHtml(competency.description)}</td>
-  <td style="padding:12px 10px; font-size:13px;">${questionsHtml}</td>
-  <td style="padding:12px 10px; color:#475569; font-size:13px;">${escapeHtml(competency.whatToLookFor)}</td>
-  <td style="padding:12px 10px; text-align:center; font-weight:700; color:#0284c7;">${competency.idealLevel}</td>
+<tr style="border-bottom:1px solid #e2e8f0;">
+  <td style="padding:14px 12px; font-weight:700; color:#0f172a; vertical-align:top;">${escapeHtml(competency.canonical)}</td>
+  <td style="padding:14px 12px; color:#475569; font-size:13px; line-height:1.5; vertical-align:top;">${escapeHtml(competency.description)}</td>
+  <td style="padding:14px 12px; font-size:13px; vertical-align:top;">${questionsHtml}</td>
+  <td style="padding:14px 12px; color:#475569; font-size:13px; line-height:1.5; vertical-align:top;">${escapeHtml(competency.whatToLookFor)}</td>
+  <td style="padding:14px 12px; text-align:center; vertical-align:top;"><span style="display:inline-block; background:#0284c7; color:#ffffff; font-weight:700; font-size:12px; padding:3px 12px; border-radius:12px;">${competency.idealLevel}</span></td>
 </tr>`;
     })
     .join("");
@@ -226,12 +226,12 @@ export function buildEntrevistadorAutomatizadoReport(
   const gapsRows = uniqueCompetencies
     .map(
       (competency) => `
-<tr style="border-bottom:1px solid #f1f5f9;">
-  <td style="padding:10px; font-weight:600; color:#0f172a;">${escapeHtml(competency.canonical)}</td>
-  <td style="padding:10px; text-align:center; font-weight:700; color:#0284c7;">${competency.idealLevel}</td>
-  <td style="padding:10px; text-align:center; color:#94a3b8; font-style:italic;">Preencher após entrevista</td>
-  <td style="padding:10px; text-align:center; font-weight:600;">Nota obtida – ${competency.idealLevel}</td>
-  <td style="padding:10px; font-size:12px; color:#64748b;">Até -1: aceitável | Menor que -1: atenção | Positivo: potencial acima do esperado</td>
+<tr style="border-bottom:1px solid #e2e8f0;">
+  <td style="padding:12px 10px; font-weight:600; color:#0f172a;">${escapeHtml(competency.canonical)}</td>
+  <td style="padding:12px 10px; text-align:center;"><span style="display:inline-block; background:#0284c7; color:#ffffff; font-weight:700; font-size:11px; padding:2px 8px; border-radius:10px;">${competency.idealLevel}</span></td>
+  <td style="padding:12px 10px; text-align:center; color:#94a3b8; font-style:italic;">Preencher após entrevista</td>
+  <td style="padding:12px 10px; text-align:center; font-weight:600; color:#334155;">Nota obtida – ${competency.idealLevel}</td>
+  <td style="padding:12px 10px; font-size:12px; color:#64748b; line-height:1.4;">Até -1: aceitável | Menor que -1: atenção | Positivo: potencial acima do esperado</td>
 </tr>`
     )
     .join("");
@@ -239,11 +239,11 @@ export function buildEntrevistadorAutomatizadoReport(
   const strengthsList = uniqueCompetencies.length
     ? uniqueCompetencies
         .slice(0, 3)
-        .map((item) => `<li>${escapeHtml(item.canonical)}</li>`)
+        .map((item) => `<li style="margin-bottom:4px;">${escapeHtml(item.canonical)}</li>`)
         .join("")
     : "<li>Preencher após entrevista</li>";
 
-  const roleNotesHtml = roleNotes.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  const roleNotesHtml = roleNotes.map((item) => `<li style="margin-bottom:6px;">${escapeHtml(item)}</li>`).join("");
 
   return `
 <style>
@@ -260,7 +260,7 @@ export function buildEntrevistadorAutomatizadoReport(
 
   <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
   <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Relatório Técnico - Entrevistador Automatizado</p>
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Roteiro Técnico • Entrevistador Automatizado</p>
     <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">${safe(candidatoNomeRaw)}</h1>
     <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Vaga Alvo: <strong style="color:#ffffff !important;">${safe(vagaAlvoRaw)}</strong> • Gerado em ${dateStr}</p>
     <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
@@ -268,34 +268,45 @@ export function buildEntrevistadorAutomatizadoReport(
     </div>
   </div>
 
-  <p style="font-size:11px; color:#94a3b8; border-left:3px solid #0284c7; padding-left:12px; margin: 0 0 28px;">
+  <p style="font-size:11px; color:#64748b; border-left:3px solid #0284c7; padding-left:12px; margin: 0 0 24px; line-height: 1.5;">
     Aviso: esta avaliação ficará disponível em <strong>"Relatórios Stackers"</strong> para consulta do recrutador. Recomendamos salvar ou copiar o relatório depois que ele for gerado.
   </p>
+
+  <!-- CALLOUT METODOLOGIA STACKER -->
+  <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; border: 1px solid #bae6fd; border-left: 5px solid #0284c7 !important; border-radius: 12px; padding: 18px 22px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+      <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #0284c7;"></span>
+      <strong style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #0369a1;">Metodologia Stacker de Entrevista Estruturada &amp; Scorecard por Competências</strong>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #0c4a6e; line-height: 1.6;">
+      Este roteiro utiliza perguntas situacionais e comportamentais baseadas na técnica STAR (Situação, Tarefa, Ação e Resultado), calibradas com régua de proficiência de 1 a 5 e matriz de scorecard para eliminar vieses subjetivos e mensurar gaps com precisão antes da decisão de contratação.
+    </p>
+  </div>
 
   <!-- IDENTIFICAÇÃO DA SOLICITAÇÃO -->
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">Identificação da solicitação</h2>
   <table style="width:100%; border-collapse:collapse; margin-bottom:28px;">
     <thead>
       <tr style="background:#f8fafc !important; border-bottom:2px solid #e2e8f0; text-align:left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-        <th style="padding:10px; width:220px;">Campo</th>
-        <th style="padding:10px;">Informação</th>
+        <th style="padding:10px 14px; width:220px; color:#0f172a; font-size:13px; font-weight:700;">Campo</th>
+        <th style="padding:10px 14px; color:#0f172a; font-size:13px; font-weight:700;">Informação</th>
       </tr>
     </thead>
     <tbody>
-      <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px; font-weight:600;">Agente</td><td style="padding:10px;">Entrevistador Automatizado</td></tr>
-      <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px; font-weight:600;">Candidato</td><td style="padding:10px;">${safe(candidatoNomeRaw)}</td></tr>
-      <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px; font-weight:600;">Vaga solicitada</td><td style="padding:10px;">${safe(vagaAlvoRaw)}</td></tr>
-      ${session.nivelSenioridade ? `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px; font-weight:600;">Nível de senioridade</td><td style="padding:10px;">${safe(nivelSenioridadeRaw)}</td></tr>` : ""}
-      <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px; font-weight:600;">Competências informadas</td><td style="padding:10px;">${safe(competenciasRaw)}</td></tr>
-      ${session.principaisDesafios ? `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px; font-weight:600;">Desafios e entregas da vaga</td><td style="padding:10px;">${safe(principaisDesafiosRaw)}</td></tr>` : ""}
-      ${session.estiloCultura ? `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px; font-weight:600;">Cultura e ambiente</td><td style="padding:10px;">${safe(estiloCulturaRaw)}</td></tr>` : ""}
-      <tr><td style="padding:10px; font-weight:600;">Status do relatório</td><td style="padding:10px; color:#10b981; font-weight:700;">Gerado e pronto para uso em entrevista</td></tr>
+      <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px; font-weight:600; color:#334155; font-size:13px;">Agente</td><td style="padding:10px 14px; color:#0f172a; font-size:13px;">Entrevistador Automatizado</td></tr>
+      <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px; font-weight:600; color:#334155; font-size:13px;">Candidato</td><td style="padding:10px 14px; color:#0f172a; font-weight:600; font-size:13px;">${safe(candidatoNomeRaw)}</td></tr>
+      <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px; font-weight:600; color:#334155; font-size:13px;">Vaga solicitada</td><td style="padding:10px 14px; color:#0f172a; font-weight:600; font-size:13px;">${safe(vagaAlvoRaw)}</td></tr>
+      ${session.nivelSenioridade ? `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px; font-weight:600; color:#334155; font-size:13px;">Nível de senioridade</td><td style="padding:10px 14px; color:#0f172a; font-size:13px;">${safe(nivelSenioridadeRaw)}</td></tr>` : ""}
+      <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px; font-weight:600; color:#334155; font-size:13px;">Competências informadas</td><td style="padding:10px 14px; color:#0f172a; font-size:13px;">${safe(competenciasRaw)}</td></tr>
+      ${session.principaisDesafios ? `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px; font-weight:600; color:#334155; font-size:13px;">Desafios e entregas da vaga</td><td style="padding:10px 14px; color:#0f172a; font-size:13px;">${safe(principaisDesafiosRaw)}</td></tr>` : ""}
+      ${session.estiloCultura ? `<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px 14px; font-weight:600; color:#334155; font-size:13px;">Cultura e ambiente</td><td style="padding:10px 14px; color:#0f172a; font-size:13px;">${safe(estiloCulturaRaw)}</td></tr>` : ""}
+      <tr><td style="padding:10px 14px; font-weight:600; color:#334155; font-size:13px;">Status do relatório</td><td style="padding:10px 14px; color:#10b981; font-weight:700; font-size:13px;">Gerado e pronto para uso em entrevista</td></tr>
     </tbody>
   </table>
 
   <!-- LEITURA TÉCNICA DA VAGA -->
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">Leitura técnica da vaga</h2>
-  <div style="background:#f8fafc !important; border-left:4px solid #0284c7; padding:18px; border-radius:0 12px 12px 0; margin-bottom:28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+  <div style="background:#f8fafc !important; border-left:4px solid #0284c7; padding:18px 20px; border-radius:0 12px 12px 0; margin-bottom:28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
     <ul style="margin:0; padding-left:18px; font-size:14px; color:#334155; line-height:1.7;">${roleNotesHtml}</ul>
   </div>
 
@@ -304,11 +315,11 @@ export function buildEntrevistadorAutomatizadoReport(
   <table style="width:100%; border-collapse:collapse; margin-bottom:28px;">
     <thead>
       <tr style="background:#f8fafc !important; border-bottom:2px solid #e2e8f0; text-align:left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-        <th style="padding:10px; width:140px;">Competência</th>
-        <th style="padding:10px; width:200px;">Objetivo de avaliação</th>
-        <th style="padding:10px;">Perguntas por competência</th>
-        <th style="padding:10px; width:200px;">Sinais de boa resposta</th>
-        <th style="padding:10px; width:90px; text-align:center;">Nível ideal</th>
+        <th style="padding:10px 12px; width:140px; color:#0f172a; font-size:13px; font-weight:700;">Competência</th>
+        <th style="padding:10px 12px; width:200px; color:#0f172a; font-size:13px; font-weight:700;">Objetivo de avaliação</th>
+        <th style="padding:10px 12px; color:#0f172a; font-size:13px; font-weight:700;">Perguntas por competência</th>
+        <th style="padding:10px 12px; width:200px; color:#0f172a; font-size:13px; font-weight:700;">Sinais de boa resposta</th>
+        <th style="padding:10px 12px; width:90px; text-align:center; color:#0f172a; font-size:13px; font-weight:700;">Nível ideal</th>
       </tr>
     </thead>
     <tbody>
@@ -323,14 +334,14 @@ export function buildEntrevistadorAutomatizadoReport(
       <table style="width:100%; border-collapse:collapse;">
         <thead>
           <tr style="border-bottom:2px solid #e2e8f0; text-align:left;">
-            <th style="padding:6px; width:50px; text-align:center;">Nota</th>
-            <th style="padding:6px;">Interpretação</th>
+            <th style="padding:6px; width:50px; text-align:center; color:#0f172a; font-size:12px;">Nota</th>
+            <th style="padding:6px; color:#0f172a; font-size:12px;">Interpretação</th>
           </tr>
         </thead>
         <tbody>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:6px; text-align:center; font-weight:700;">0</td><td style="padding:6px;">Resposta vaga ou ausente.</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:6px; text-align:center; font-weight:700;">1</td><td style="padding:6px;">Resposta genérica sem detalhes.</td></tr>
-          <tr><td style="padding:6px; text-align:center; font-weight:700;">2</td><td style="padding:6px;">Evidência concreta e resultado observável.</td></tr>
+          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:6px; text-align:center; font-weight:700; color:#ef4444;">0</td><td style="padding:6px; font-size:12px; color:#475569;">Resposta vaga ou ausente.</td></tr>
+          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:6px; text-align:center; font-weight:700; color:#f59e0b;">1</td><td style="padding:6px; font-size:12px; color:#475569;">Resposta genérica sem detalhes.</td></tr>
+          <tr><td style="padding:6px; text-align:center; font-weight:700; color:#10b981;">2</td><td style="padding:6px; font-size:12px; color:#475569;">Evidência concreta e resultado observável.</td></tr>
         </tbody>
       </table>
     </div>
@@ -340,14 +351,14 @@ export function buildEntrevistadorAutomatizadoReport(
       <table style="width:100%; border-collapse:collapse;">
         <thead>
           <tr style="border-bottom:2px solid #e2e8f0; text-align:left;">
-            <th style="padding:6px; width:50px; text-align:center;">Grau</th>
-            <th style="padding:6px;">Significado</th>
+            <th style="padding:6px; width:50px; text-align:center; color:#0f172a; font-size:12px;">Grau</th>
+            <th style="padding:6px; color:#0f172a; font-size:12px;">Significado</th>
           </tr>
         </thead>
         <tbody>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:6px; text-align:center; font-weight:700;">1</td><td style="padding:6px;">Mínimo / Não atende.</td></tr>
-          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:6px; text-align:center; font-weight:700;">3</td><td style="padding:6px;">Médio / Atende parcialmente.</td></tr>
-          <tr><td style="padding:6px; text-align:center; font-weight:700;">5</td><td style="padding:6px;">Excelente / Atende plenamente.</td></tr>
+          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:6px; text-align:center; font-weight:700; color:#64748b;">1</td><td style="padding:6px; font-size:12px; color:#475569;">Mínimo / Não atende.</td></tr>
+          <tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:6px; text-align:center; font-weight:700; color:#0284c7;">3</td><td style="padding:6px; font-size:12px; color:#475569;">Médio / Atende parcialmente.</td></tr>
+          <tr><td style="padding:6px; text-align:center; font-weight:700; color:#10b981;">5</td><td style="padding:6px; font-size:12px; color:#475569;">Excelente / Atende plenamente.</td></tr>
         </tbody>
       </table>
     </div>
@@ -358,11 +369,11 @@ export function buildEntrevistadorAutomatizadoReport(
   <table style="width:100%; border-collapse:collapse; margin-bottom:28px;">
     <thead>
       <tr style="background:#f8fafc !important; border-bottom:2px solid #e2e8f0; text-align:left; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-        <th style="padding:10px;">Competência</th>
-        <th style="padding:10px; width:90px; text-align:center;">Nível ideal</th>
-        <th style="padding:10px; width:160px; text-align:center;">Nível obtido</th>
-        <th style="padding:10px; width:120px; text-align:center;">Gap</th>
-        <th style="padding:10px;">Critério de leitura</th>
+        <th style="padding:10px 12px; color:#0f172a; font-size:13px; font-weight:700;">Competência</th>
+        <th style="padding:10px 12px; width:90px; text-align:center; color:#0f172a; font-size:13px; font-weight:700;">Nível ideal</th>
+        <th style="padding:10px 12px; width:160px; text-align:center; color:#0f172a; font-size:13px; font-weight:700;">Nível obtido</th>
+        <th style="padding:10px 12px; width:120px; text-align:center; color:#0f172a; font-size:13px; font-weight:700;">Gap</th>
+        <th style="padding:10px 12px; color:#0f172a; font-size:13px; font-weight:700;">Critério de leitura</th>
       </tr>
     </thead>
     <tbody>
@@ -391,7 +402,17 @@ export function buildEntrevistadorAutomatizadoReport(
 
   <!-- ENCERRAMENTO TÉCNICO -->
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">Encerramento Técnico</h2>
-  <p style="line-height:1.6; color:#475569; margin-bottom:28px;">Este material foi estruturado para apoiar a condução da entrevista e o registro final da avaliação em <strong>"Relatórios Stackers"</strong>.</p>
+  <p style="line-height:1.6; color:#475569; margin-bottom:28px; font-size:14px;">Este material foi estruturado para apoiar a condução da entrevista e o registro final da avaliação em <strong>"Relatórios Stackers"</strong>.</p>
+
+  <!-- RODAPÉ INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Análise executiva confidencial gerada via Stacker AI.
+    </p>
+  </div>
 
 </section>
   `.trim();

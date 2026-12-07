@@ -352,6 +352,17 @@ export function buildFitCulturalReport(session: FitCulturalSession): string {
     </div>
   </div>
 
+  <!-- CALLOUT METODOLOGIA STACKER -->
+  <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; border: 1px solid #bae6fd; border-left: 5px solid #0284c7 !important; border-radius: 12px; padding: 18px 22px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+      <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #0284c7;"></span>
+      <strong style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #0369a1;">Metodologia Stacker de Diagnóstico de Fit Cultural</strong>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #0c4a6e; line-height: 1.6;">
+      Este framework analisa a aderência entre a cultura real praticada no dia a dia e a cultura aspiracional desejada pela liderança. Mapeia princípios norteadores, rituais de recompensa, comportamentos inegociáveis e limites éticos para assegurar coerência entre contratação, liderança e retenção de talentos.
+    </p>
+  </div>
+
   <!-- SEÇÃO 1: DIAGNÓSTICO COMPARATIVO -->
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">1. DIAGNÓSTICO E EVOLUÇÃO DA CULTURA</h2>
   <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px; margin-top:16px; margin-bottom:24px;">
@@ -438,6 +449,16 @@ export function buildFitCulturalReport(session: FitCulturalSession): string {
   <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-top:16px;">
     <p style="margin:0; color:#334155; line-height:1.6; font-size:14px;">
       O mapeamento de fit cultural evidencia uma organização consciente da importância de alinhar discurso e prática. A transição da cultura atual para a visão de futuro exige reforçar rituais de liderança pelo exemplo, comunicação clara de expectativas e mensuração contínua de indicadores de clima, engajamento e bem-estar, garantindo sustentabilidade ao longo do crescimento da equipe.
+    </p>
+  </div>
+
+  <!-- FOOTER INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Análise executiva confidencial gerada via Stacker AI.
     </p>
   </div>
 </section>

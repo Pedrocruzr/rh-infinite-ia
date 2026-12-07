@@ -266,19 +266,62 @@ function buildMontarQuestionarioReport(session: ClimaSession) {
   const publico = normalizeLine(session.publicoMontagem ?? "Não informado");
   const dimensoes = unique(splitList(session.dimensoesMontagem));
   const observacoes = normalizeSentence(session.observacoesMontagem ?? "Não informado");
+  const dateStr = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
   return `
-<section style="background:#ffffff;border-radius:12px;padding:32px;color:#374151;margin-bottom:24px;">
-  <h1 style="font-size:30px; font-weight:800; margin:0 0 24px 0;">QUESTIONÁRIO DE CLIMA ORGANIZACIONAL</h1>
+<style>
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+  }
+</style>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">1. Contexto da montagem</h2>
-  <p style="margin:0 0 8px 0;"><strong>Objetivo da pesquisa:</strong> ${escapeHtml(objetivo)}</p>
-  <p style="margin:0 0 8px 0;"><strong>Público-alvo:</strong> ${escapeHtml(publico)}</p>
-  <p style="margin:0 0 8px 0;"><strong>Dimensões priorizadas:</strong> ${escapeHtml(dimensoes.join(", ") || "Modelo completo")}</p>
-  <p style="margin:0 0 24px 0;"><strong>Observações adicionais:</strong> ${escapeHtml(observacoes)}</p>
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">2. Questionário pronto para uso</h2>
+  <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Instrumento de Coleta • Pesquisa de Clima Organizacional</p>
+    <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Questionário de Clima Organizacional</h1>
+    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Instrumento Estruturado para Aplicação • Gerado em ${dateStr}</p>
+    <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Pesquisa de Clima &amp; Cultura
+    </div>
+  </div>
+
+  <!-- METODOLOGIA CALLOUT -->
+  <div style="background: #f0f9ff !important; border: 1px solid #bae6fd; border-radius: 12px; padding: 18px 20px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+      <span style="background: #0284c7; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Metodologia Stacker</span>
+      <strong style="color: #0369a1; font-size: 13px;">Padrão Psicométrico de Escala Likert &amp; Perguntas Abertas</strong>
+    </div>
+    <p style="margin: 0; color: #334155; font-size: 13px; line-height: 1.5;">
+      Este questionário foi configurado para garantir anonimato, clareza linguística e robustez estatística em todas as dimensões de clima organizacional avaliadas.
+    </p>
+  </div>
+
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">1. Contexto da montagem</h2>
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin-bottom:24px;">
+    <p style="margin:0 0 10px 0; color:#334155; font-size:14px; line-height:1.6;"><strong style="color:#0f172a;">Objetivo da pesquisa:</strong> ${escapeHtml(objetivo)}</p>
+    <p style="margin:0 0 10px 0; color:#334155; font-size:14px; line-height:1.6;"><strong style="color:#0f172a;">Público-alvo:</strong> ${escapeHtml(publico)}</p>
+    <p style="margin:0 0 10px 0; color:#334155; font-size:14px; line-height:1.6;"><strong style="color:#0f172a;">Dimensões priorizadas:</strong> ${escapeHtml(dimensoes.join(", ") || "Modelo completo (8 dimensões padrão)")}</p>
+    <p style="margin:0; color:#334155; font-size:14px; line-height:1.6;"><strong style="color:#0f172a;">Observações adicionais:</strong> ${escapeHtml(observacoes)}</p>
+  </div>
+
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">2. Questionário pronto para uso</h2>
   ${standardQuestionnaireHtml("default")}
+
+  <!-- FOOTER INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Instrumento confidencial de pesquisa gerado via Stacker AI. Recomenda-se assegurar anonimato estrito em equipes com menos de 5 colaboradores.
+    </p>
+  </div>
 </section>
 `;
 }
@@ -286,6 +329,7 @@ function buildMontarQuestionarioReport(session: ClimaSession) {
 function buildAdaptarQuestionarioReport(session: ClimaSession) {
   const material = String(session.questionarioUsuario ?? "").trim();
   const mode = detectAdaptationMode(material);
+  const dateStr = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
   const modeLabel =
     mode === "simple"
@@ -319,22 +363,55 @@ function buildAdaptarQuestionarioReport(session: ClimaSession) {
   }
 
   return `
-<section style="background:#ffffff;border-radius:12px;padding:32px;color:#374151;margin-bottom:24px;">
-  <h1 style="font-size:30px; font-weight:800; margin:0 0 24px 0;">QUESTIONÁRIO DE CLIMA ADAPTADO</h1>
+<style>
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+  }
+</style>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">1. Tipo de adaptação identificada</h2>
-  <p style="margin:0 0 24px 0;"><strong>Formato aplicado:</strong> ${escapeHtml(modeLabel)}</p>
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">2. Melhorias aplicadas com base na base de conhecimento</h2>
-  <ul style="margin:0 0 24px 22px; padding:0;">
+  <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Instrumento Customizado • Pesquisa de Clima Organizacional</p>
+    <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Questionário de Clima Adaptado</h1>
+    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Customização &amp; Calibração Metodológica • Gerado em ${dateStr}</p>
+    <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Adaptação de Questionário
+    </div>
+  </div>
+
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">1. Tipo de adaptação identificada</h2>
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:24px;">
+    <p style="margin:0; color:#334155; font-size:14px;"><strong style="color:#0f172a;">Formato aplicado:</strong> ${escapeHtml(modeLabel)}</p>
+  </div>
+
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">2. Melhorias aplicadas com base na base de conhecimento</h2>
+  <ul style="margin:0 0 24px 22px; padding:0; color:#334155; font-size:14px; line-height:1.6;">
     ${renderList(improvements)}
   </ul>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">3. Novo questionário adaptado</h2>
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">3. Novo questionário adaptado</h2>
   ${standardQuestionnaireHtml(mode)}
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">4. Recomendação final</h2>
-  <p style="margin:0 0 0 0;">A versão acima já está organizada para uso interno. Antes da aplicação, ajuste apenas nomes específicos da empresa, áreas internas e qualquer referência que possa comprometer anonimato em equipes pequenas.</p>
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">4. Recomendação final</h2>
+  <div style="background:#f0fdf4 !important; border:1px solid #bbf7d0; border-radius:12px; padding:16px; margin-bottom:24px;">
+    <p style="margin:0; color:#166534; font-size:14px; line-height:1.6;">A versão acima já está organizada para uso interno. Antes da aplicação, ajuste apenas nomes específicos da empresa, áreas internas e qualquer referência que possa comprometer anonimato em equipes pequenas.</p>
+  </div>
+
+  <!-- FOOTER INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Questionário adaptado e calibrado via Stacker AI.
+    </p>
+  </div>
 </section>
 `;
 }
@@ -659,38 +736,118 @@ function buildAnaliseResultadosReport(session: ClimaSession) {
         .join(", ")}.`
     : "Mesmo quando a média geral parece aceitável, perguntas individuais muito baixas merecem atenção porque revelam os pontos de maior frustração do colaborador.";
 
+  const dateStr = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+
   return `
-<section style="background:#ffffff;border-radius:12px;padding:32px;color:#374151;margin-bottom:24px;">
-  <h1 style="font-size:30px; font-weight:800; margin:0 0 24px 0;">ANÁLISE EXECUTIVA DOS RESULTADOS DA PESQUISA DE CLIMA</h1>
+<style>
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+  }
+</style>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">1. Visão geral</h2>
-  <p style="margin:0 0 24px 0;">${escapeHtml(overview)}</p>
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">2. Leitura principal do clima</h2>
-  <p style="margin:0 0 24px 0;">${escapeHtml(principalReading)}</p>
+  <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Relatório Analítico • Pesquisa de Clima Organizacional</p>
+    <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Análise Executiva dos Resultados de Clima</h1>
+    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Diagnóstico Estruturado &amp; Leitura Estratégica • Gerado em ${dateStr}</p>
+    <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Diagnóstico &amp; Leitura Estratégica
+    </div>
+  </div>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">3. Pontos fortes</h2>
+  <!-- KPI METRICS GRID -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px;">
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; display: block; margin-bottom: 4px;">Dimensões Mapeadas</span>
+      <span style="font-size: 22px; font-weight: 800; color: #0f172a; display: block;">${dimensionScores.length ? `${dimensionScores.length} Dimensões` : "Mapeamento Global"}</span>
+      <span style="font-size: 11px; color: #64748b;">Framework de Clima</span>
+    </div>
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; display: block; margin-bottom: 4px;">Média Geral</span>
+      <span style="font-size: 22px; font-weight: 800; color: ${overallAverage !== null ? (overallAverage >= 4.0 ? "#16a34a" : overallAverage >= 3.2 ? "#0284c7" : "#dc2626") : "#0f172a"}; display: block;">${overallAverage !== null ? `${fmt(overallAverage)} / 5,0` : "Mapeada"}</span>
+      <span style="font-size: 11px; color: #64748b;">Escala Likert (1 a 5)</span>
+    </div>
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #166534; display: block; margin-bottom: 4px;">Principal Fortaleza</span>
+      <span style="font-size: 16px; font-weight: 700; color: #15803d; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${bestDimension ? escapeHtml(bestDimension.name) : "Relações &amp; Equipe"}</span>
+      <span style="font-size: 11px; color: #166534;">${bestDimension ? `Score ${fmt(bestDimension.score)}` : "Ativo relacional"}</span>
+    </div>
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #991b1b; display: block; margin-bottom: 4px;">Ponto de Atenção</span>
+      <span style="font-size: 16px; font-weight: 700; color: #b91c1c; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${worstDimension ? escapeHtml(worstDimension.name) : "Critérios de Gestão"}</span>
+      <span style="font-size: 11px; color: #991b1b;">${worstDimension ? `Score ${fmt(worstDimension.score)}` : "Prioridade de ação"}</span>
+    </div>
+  </div>
+
+  <!-- CALLOUT METODOLOGIA -->
+  <div style="background: #f0f9ff !important; border: 1px solid #bae6fd; border-radius: 12px; padding: 18px 20px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+      <span style="background: #0284c7; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Metodologia Stacker</span>
+      <strong style="color: #0369a1; font-size: 13px;">Triangulação Psicométrica &amp; Análise de Respostas Abertas</strong>
+    </div>
+    <p style="margin: 0; color: #334155; font-size: 13px; line-height: 1.5;">
+      A leitura executiva diferencia capital relacional (convivência e pertencimento) de maturidade gerencial (processos, carreira e reconhecimento), traduzindo percepções em prioridades práticas.
+    </p>
+  </div>
+
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">1. Visão geral</h2>
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin-bottom:24px;">
+    <p style="margin:0; color:#334155; line-height:1.6; font-size:14px;">${escapeHtml(overview)}</p>
+  </div>
+
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">2. Leitura principal do clima</h2>
+  <div style="background:#f8fafc !important; border-left:4px solid #0284c7; border-radius:0 12px 12px 0; padding:18px; margin-bottom:24px;">
+    <p style="margin:0; color:#334155; line-height:1.6; font-size:14px;">${escapeHtml(principalReading)}</p>
+  </div>
+
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">3. Pontos fortes</h2>
   ${strengthsHtml}
 
-  <h2 style="font-size:22px; font-weight:700; margin:24px 0 10px 0;">4. Pontos de atenção prioritários</h2>
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">4. Pontos de atenção prioritários</h2>
   ${attentionsHtml}
-  <p style="margin:0 0 24px 0;">${escapeHtml(criticalText)}</p>
+  <div style="background:#fffbeb !important; border:1px solid #fde68a; border-radius:12px; padding:14px 18px; margin-bottom:24px;">
+    <p style="margin:0; color:#92400e; font-size:13px; line-height:1.5;">${escapeHtml(criticalText)}</p>
+  </div>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">5. O que as respostas abertas confirmam</h2>
-  <p style="margin:0 0 24px 0;">${escapeHtml(openConfirmations)}</p>
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">5. O que as respostas abertas confirmam</h2>
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin-bottom:24px;">
+    <p style="margin:0; color:#334155; line-height:1.6; font-size:14px;">${escapeHtml(openConfirmations)}</p>
+  </div>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">6. Interpretação organizacional</h2>
-  <p style="margin:0 0 24px 0;">${escapeHtml(organizationalInterpretation)}</p>
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">6. Interpretação organizacional</h2>
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin-bottom:24px;">
+    <p style="margin:0; color:#334155; line-height:1.6; font-size:14px;">${escapeHtml(organizationalInterpretation)}</p>
+  </div>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">7. Risco principal</h2>
-  <p style="margin:0 0 24px 0;">${escapeHtml(riskText)}</p>
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">7. Risco principal</h2>
+  <div style="background:#fef2f2 !important; border:1px solid #fecaca; border-radius:12px; padding:18px; margin-bottom:24px;">
+    <p style="margin:0; color:#991b1b; line-height:1.6; font-size:14px;">${escapeHtml(riskText)}</p>
+  </div>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">8. Prioridades recomendadas</h2>
-  <p style="margin:0 0 12px 0;"><strong>Eu colocaria as ações em 3 frentes:</strong></p>
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">8. Prioridades recomendadas</h2>
+  <p style="margin:0 0 12px 0; color:#334155; font-size:14px;"><strong>Ações estruturadas em 3 frentes:</strong></p>
   ${prioritiesHtml}
 
-  <h2 style="font-size:22px; font-weight:700; margin:24px 0 10px 0;">9. Conclusão</h2>
-  <p style="margin:0 0 0 0;">A empresa pode até preservar boas relações, respeito e senso de pertencimento, mas a pesquisa mostra que o próximo salto de maturidade depende menos de “melhorar o clima” de forma genérica e mais de dar previsibilidade, justiça e estrutura à experiência do colaborador. O clima não está necessariamente ruim; em muitos casos ele está sendo sustentado por vínculos humanos positivos, enquanto a gestão ainda pede amadurecimento.</p>
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">9. Conclusão</h2>
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin-bottom:24px;">
+    <p style="margin:0; color:#334155; line-height:1.6; font-size:14px;">A empresa pode até preservar boas relações, respeito e senso de pertencimento, mas a pesquisa mostra que o próximo salto de maturidade depende menos de “melhorar o clima” de forma genérica e mais de dar previsibilidade, justiça e estrutura à experiência do colaborador. O clima não está necessariamente ruim; em muitos casos ele está sendo sustentado por vínculos humanos positivos, enquanto a gestão ainda pede amadurecimento.</p>
+  </div>
+
+  <!-- FOOTER INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Análise executiva confidencial gerada via Stacker AI.
+    </p>
+  </div>
 </section>
 `;
 }
@@ -700,33 +857,68 @@ function buildInterpretarDimensoesReport(session: ClimaSession) {
   const dimensoesTexto = String(session.dimensoesInterpretacao ?? "");
   const material = String(session.materialInterpretacao ?? "");
   const dims = unique([...extractDimensions(dimensoesTexto), ...extractDimensions(material)]);
+  const dateStr = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
   const blocks = dims.length
     ? dims.map((dim) => {
         const info = DIMENSION_LIBRARY[dim as keyof typeof DIMENSION_LIBRARY];
         return `
-          <div style="margin:0 0 20px 0;">
-            <p style="margin:0 0 8px 0;"><strong>${escapeHtml(info.label)}</strong></p>
-            <p style="margin:0 0 4px 0;"><strong>O que essa dimensão mostra:</strong> ${escapeHtml(info.interpretation)}</p>
-            <p style="margin:0 0 4px 0;"><strong>Riscos quando o resultado é baixo:</strong> ${escapeHtml(info.risks)}</p>
-            <p style="margin:0 0 0 0;"><strong>Sugestão de foco analítico:</strong> ${escapeHtml(info.actions)}</p>
+          <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin:0 0 18px 0;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+              <span style="background:#0284c7; color:#ffffff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px; text-transform:uppercase;">Dimensão</span>
+              <strong style="color:#0f172a; font-size:16px;">${escapeHtml(info.label)}</strong>
+            </div>
+            <p style="margin:0 0 8px 0; color:#334155; font-size:13px; line-height:1.5;"><strong style="color:#0f172a;">O que essa dimensão mostra:</strong> ${escapeHtml(info.interpretation)}</p>
+            <p style="margin:0 0 8px 0; color:#991b1b; font-size:13px; line-height:1.5;"><strong style="color:#7f1d1d;">Riscos quando o resultado é baixo:</strong> ${escapeHtml(info.risks)}</p>
+            <p style="margin:0 0 0 0; color:#15803d; font-size:13px; line-height:1.5;"><strong style="color:#166534;">Sugestão de foco analítico:</strong> ${escapeHtml(info.actions)}</p>
           </div>
         `;
       }).join("")
-    : `<p style="margin:0 0 24px 0;">Não foi possível identificar dimensões específicas no material enviado, então a leitura foi mantida em nível geral.</p>`;
+    : `<p style="margin:0 0 24px 0; color:#334155;">Não foi possível identificar dimensões específicas no material enviado, então a leitura foi mantida em nível geral.</p>`;
 
   return `
-<section style="background:#ffffff;border-radius:12px;padding:32px;color:#374151;margin-bottom:24px;">
-  <h1 style="font-size:30px; font-weight:800; margin:0 0 24px 0;">INTERPRETAÇÃO DE DIMENSÕES DO CLIMA</h1>
+<style>
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+  }
+</style>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">1. Dimensões solicitadas</h2>
-  <p style="margin:0 0 24px 0;">${escapeHtml(normalizeSentence(dimensoesTexto || "Não informado"))}</p>
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">2. Material recebido</h2>
-  <div style="margin:0 0 24px 0; padding:16px; border:1px solid #e5e7eb; border-radius:12px; white-space:pre-wrap;">${escapeHtml(material)}</div>
+  <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Guia Conceitual • Pesquisa de Clima Organizacional</p>
+    <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Interpretação de Dimensões do Clima</h1>
+    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Matriz de Leitura, Riscos e Ações • Gerado em ${dateStr}</p>
+    <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Framework de Dimensões
+    </div>
+  </div>
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 10px 0;">3. Interpretação analítica por dimensão</h2>
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">1. Dimensões solicitadas</h2>
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:24px;">
+    <p style="margin:0; color:#334155; font-size:14px; line-height:1.6;">${escapeHtml(normalizeSentence(dimensoesTexto || "Não informado"))}</p>
+  </div>
+
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">2. Material recebido</h2>
+  <div style="margin:0 0 24px 0; padding:16px; border:1px solid #e2e8f0; border-radius:12px; background:#fafafa; font-size:13px; color:#475569; white-space:pre-wrap; line-height:1.5;">${escapeHtml(material)}</div>
+
+  <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">3. Interpretação analítica por dimensão</h2>
   ${blocks}
+
+  <!-- FOOTER INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Guia analítico de interpretação dimensional de clima organizacional.
+    </p>
+  </div>
 </section>
 `;
 }
@@ -983,36 +1175,94 @@ function buildRelatorioExecutivoReport(session: ClimaSession) {
   }
 
   const quantitativeHtml = dimensionScores.length
-    ? `<ul style="margin:0 0 24px 22px; padding:0; color:#334155; line-height:1.6;">
-        ${dimensionScores
-          .sort((a, b) => b.score - a.score)
-          .map((item) => `<li><strong>${escapeHtml(item.name)}</strong>: ${fmt(item.score)}</li>`)
-          .join("")}
-      </ul>`
-    : `<p style="margin:0 0 24px 0;">Os resultados quantitativos não estavam estruturados o suficiente para consolidação por dimensão.</p>`;
+    ? `
+    <div style="overflow-x:auto; margin-bottom:24px; border:1px solid #e2e8f0; border-radius:12px;">
+      <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
+        <thead>
+          <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+            <th style="padding:12px 16px; font-weight:700; color:#334155;">Dimensão Avaliada</th>
+            <th style="padding:12px 16px; font-weight:700; color:#334155; text-align:center; width:110px;">Média (1-5)</th>
+            <th style="padding:12px 16px; font-weight:700; color:#334155; width:200px;">Desempenho Visual</th>
+            <th style="padding:12px 16px; font-weight:700; color:#334155; text-align:center; width:130px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${dimensionScores
+            .sort((a, b) => b.score - a.score)
+            .map((item, idx) => {
+              const pct = Math.min(100, Math.max(0, (item.score / 5) * 100));
+              let badgeBg = "#f0fdf4";
+              let badgeColor = "#166534";
+              let badgeLabel = "Forte";
+              let barColor = "#16a34a";
+              if (item.score >= 4.2) {
+                badgeBg = "#f0fdf4"; badgeColor = "#166534"; badgeLabel = "Excelente"; barColor = "#16a34a";
+              } else if (item.score >= 3.8) {
+                badgeBg = "#f0f9ff"; badgeColor = "#0369a1"; badgeLabel = "Favorável"; barColor = "#0284c7";
+              } else if (item.score >= 3.4) {
+                badgeBg = "#fefce8"; badgeColor = "#854d0e"; badgeLabel = "Moderado"; barColor = "#ca8a04";
+              } else {
+                badgeBg = "#fef2f2"; badgeColor = "#991b1b"; badgeLabel = "Crítico"; barColor = "#dc2626";
+              }
+              const rowBg = idx % 2 === 0 ? "#ffffff" : "#fcfcfd";
+              return `
+              <tr style="background:${rowBg}; border-bottom:1px solid #f1f5f9;">
+                <td style="padding:12px 16px; font-weight:600; color:#0f172a;">${escapeHtml(item.name)}</td>
+                <td style="padding:12px 16px; font-weight:800; color:#0f172a; text-align:center; font-size:15px;">${fmt(item.score)}</td>
+                <td style="padding:12px 16px;">
+                  <div style="background:#e2e8f0; border-radius:999px; height:8px; width:100%; overflow:hidden;">
+                    <div style="background:${barColor}; width:${pct.toFixed(0)}%; height:100%; border-radius:999px;"></div>
+                  </div>
+                </td>
+                <td style="padding:12px 16px; text-align:center;">
+                  <span style="background:${badgeBg}; color:${badgeColor}; font-size:11px; font-weight:700; padding:3px 10px; border-radius:12px; display:inline-block;">${badgeLabel}</span>
+                </td>
+              </tr>`;
+            })
+            .join("")}
+        </tbody>
+      </table>
+    </div>`
+    : `<p style="margin:0 0 24px 0; color:#334155;">Os resultados quantitativos não estavam estruturados o suficiente para consolidação por dimensão.</p>`;
 
   const strengthsHtml = strengths.length
-    ? `<ul style="margin:0 0 24px 22px; padding:0; color:#334155; line-height:1.6;">
+    ? `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:24px;">
         ${strengths.map((item) => {
           let explanation = "Ativo relevante da experiência do colaborador.";
           if (item.name === "Trabalho em Equipe") explanation = "Indica cooperação, apoio entre colegas e respeito mútuo.";
           if (item.name === "Liderança") explanation = "Sinaliza liderança relativamente funcional, com apoio e clareza mais consistentes.";
           if (item.name === "Engajamento e Pertencimento") explanation = "Mostra orgulho, vínculo e motivação preservada.";
-          return `<li><strong>${escapeHtml(item.name)}</strong> (${fmt(item.score)}) — ${escapeHtml(explanation)}</li>`;
+          return `
+          <div style="background:#f0fdf4 !important; border:1px solid #bbf7d0; border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="color:#166534; font-size:14px;">${escapeHtml(item.name)}</strong>
+              <span style="background:#16a34a; color:#ffffff; font-size:12px; font-weight:800; padding:2px 8px; border-radius:8px;">${fmt(item.score)}</span>
+            </div>
+            <p style="margin:0; color:#14532d; font-size:13px; line-height:1.5;">${escapeHtml(explanation)}</p>
+          </div>`;
         }).join("")}
-      </ul>`
-    : `<p style="margin:0 0 24px 0;">O material não mostra uma força claramente dominante, o que exige leitura cuidadosa do equilíbrio entre dimensões.</p>`;
+      </div>`
+    : `<p style="margin:0 0 24px 0; color:#334155;">O material não mostra uma força claramente dominante, o que exige leitura cuidadosa do equilíbrio entre dimensões.</p>`;
 
   const weaknessesHtml = weaknesses.length
-    ? weaknesses.map((item) => {
-        let explanation = "Fragilidade relevante para a consistência da experiência do colaborador.";
-        if (item.name === "Reconhecimento e Valorização") explanation = "Sugere insegurança sobre critérios de mérito, promoção e valorização.";
-        if (item.name === "Comunicação") explanation = "Aponta ruído entre áreas, circulação frágil de informação e desalinhamento.";
-        if (item.name === "Desenvolvimento e Crescimento") explanation = "Mostra falta de clareza sobre trilhas de carreira e evolução profissional.";
-        if (item.name === "Organização e Processos") explanation = "Indica percepção de improviso, baixa previsibilidade e mudanças mal conduzidas.";
-        return `<p style="margin:0 0 14px 0; color:#334155; line-height:1.6;"><strong>${escapeHtml(item.name)}</strong> (${fmt(item.score)}) — ${escapeHtml(explanation)}</p>`;
-      }).join("")
-    : `<p style="margin:0 0 24px 0;">As fragilidades não aparecem concentradas em uma única dimensão, mas ainda assim exigem leitura integrada.</p>`;
+    ? `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:24px;">
+        ${weaknesses.map((item) => {
+          let explanation = "Fragilidade relevante para a consistência da experiência do colaborador.";
+          if (item.name === "Reconhecimento e Valorização") explanation = "Sugere insegurança sobre critérios de mérito, promoção e valorização.";
+          if (item.name === "Comunicação") explanation = "Aponta ruído entre áreas, circulação frágil de informação e desalinhamento.";
+          if (item.name === "Desenvolvimento e Crescimento") explanation = "Mostra falta de clareza sobre trilhas de carreira e evolução profissional.";
+          if (item.name === "Organização e Processos") explanation = "Indica percepção de improviso, baixa previsibilidade e mudanças mal conduzidas.";
+          return `
+          <div style="background:#fef2f2 !important; border:1px solid #fecaca; border-radius:12px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="color:#991b1b; font-size:14px;">${escapeHtml(item.name)}</strong>
+              <span style="background:#dc2626; color:#ffffff; font-size:12px; font-weight:800; padding:2px 8px; border-radius:8px;">${fmt(item.score)}</span>
+            </div>
+            <p style="margin:0; color:#7f1d1d; font-size:13px; line-height:1.5;">${escapeHtml(explanation)}</p>
+          </div>`;
+        }).join("")}
+      </div>`
+    : `<p style="margin:0 0 24px 0; color:#334155;">As fragilidades não aparecem concentradas em uma única dimensão, mas ainda assim exigem leitura integrada.</p>`;
 
   const qualitativeSummaryHtml = (() => {
     const pos = themes.positive;
@@ -1088,11 +1338,23 @@ function buildRelatorioExecutivoReport(session: ClimaSession) {
       text: "Definir prioridades, responsáveis, prazo e indicadores para que o diagnóstico gere ação concreta.",
     }
   ]).map((item, index) => `
-    <p style="margin:0 0 14px 0; color:#334155; line-height:1.6;"><strong>${index + 1}. ${escapeHtml(item.title)}</strong><br />${escapeHtml(item.text)}</p>
+    <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:0 12px 12px 0; padding:16px; margin-bottom:12px;">
+      <strong style="color:#0f172a; font-size:14px; display:block; margin-bottom:4px;">${index + 1}. ${escapeHtml(item.title)}</strong>
+      <p style="margin:0; color:#334155; font-size:13px; line-height:1.5;">${escapeHtml(item.text)}</p>
+    </div>
   `).join("");
 
   const criticalItemsHtml = criticalItems.length
-    ? `<p style="margin:0 0 24px 0; color:#334155; line-height:1.6;">Os itens mais sensíveis da pesquisa foram: ${criticalItems.map((item) => `${escapeHtml(item.label)}: ${fmt(item.score)}`).join("; ")}.</p>`
+    ? `<div style="background:#fffbeb !important; border:1px solid #fde68a; border-radius:12px; padding:16px; margin-bottom:24px;">
+        <strong style="color:#92400e; font-size:12px; display:block; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Itens Específicos Mais Sensíveis da Pesquisa (Pontuação Crítica)</strong>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          ${criticalItems.map((item) => `
+            <span style="background:#ffffff; border:1px solid #fcd34d; color:#78350f; font-size:12px; padding:4px 10px; border-radius:8px;">
+              <strong>${escapeHtml(item.label)}</strong>: <span style="font-weight:800; color:#b45309;">${fmt(item.score)}</span>
+            </span>
+          `).join("")}
+        </div>
+      </div>`
     : `<p style="margin:0 0 24px 0; color:#334155; line-height:1.6;">Os itens críticos mais baixos devem ser identificados e acompanhados, porque costumam revelar o ponto de maior frustração do colaborador.</p>`;
 
   const dateStr = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -1111,13 +1373,48 @@ function buildRelatorioExecutivoReport(session: ClimaSession) {
 <section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
   <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
-  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Relatório Executivo — Pesquisa de Clima Organizacional</p>
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Relatório Executivo • Pesquisa de Clima Organizacional</p>
     <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Diagnóstico de Clima Organizacional</h1>
-    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Mapeamento Integrado de Clima • Gerado em ${dateStr}</p>
+    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Mapeamento Integrado de Clima &amp; Engajamento • Gerado em ${dateStr}</p>
     <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-      Relatório de Clima & Engajamento
+      Relatório de Clima &amp; Cultura
     </div>
+  </div>
+
+  <!-- KPI METRICS GRID -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px;">
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; display: block; margin-bottom: 4px;">Amostra Analisada</span>
+      <span style="font-size: 22px; font-weight: 800; color: #0f172a; display: block;">${companySize ? `${companySize} Colaboradores` : "Amostra Corporativa"}</span>
+      <span style="font-size: 11px; color: #64748b;">${areas.length ? `${areas.length} áreas mapeadas` : "Participação transversal"}</span>
+    </div>
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; display: block; margin-bottom: 4px;">Média Geral de Clima</span>
+      <span style="font-size: 22px; font-weight: 800; color: ${overallAverage !== null ? (overallAverage >= 4.0 ? "#16a34a" : overallAverage >= 3.2 ? "#0284c7" : "#dc2626") : "#0f172a"}; display: block;">${overallAverage !== null ? `${fmt(overallAverage)} / 5,0` : "Mapeada"}</span>
+      <span style="font-size: 11px; color: #64748b;">Escala Likert (1 a 5)</span>
+    </div>
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #166534; display: block; margin-bottom: 4px;">Principal Fortaleza</span>
+      <span style="font-size: 16px; font-weight: 700; color: #15803d; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${strongestDimension ? escapeHtml(strongestDimension.name) : "Relações &amp; Equipe"}</span>
+      <span style="font-size: 11px; color: #166534;">${strongestDimension ? `Score ${fmt(strongestDimension.score)}` : "Ativo relacional"}</span>
+    </div>
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #991b1b; display: block; margin-bottom: 4px;">Ponto de Atenção</span>
+      <span style="font-size: 16px; font-weight: 700; color: #b91c1c; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${weaknesses[0] ? escapeHtml(weaknesses[0].name) : "Critérios de Gestão"}</span>
+      <span style="font-size: 11px; color: #991b1b;">${weaknesses[0] ? `Score ${fmt(weaknesses[0].score)}` : "Prioridade de ação"}</span>
+    </div>
+  </div>
+
+  <!-- CALLOUT METODOLOGIA -->
+  <div style="background: #f0f9ff !important; border: 1px solid #bae6fd; border-radius: 12px; padding: 18px 20px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+      <span style="background: #0284c7; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Metodologia Stacker</span>
+      <strong style="color: #0369a1; font-size: 13px;">Framework de Diagnóstico Multidimensional de Clima Organizacional</strong>
+    </div>
+    <p style="margin: 0; color: #334155; font-size: 13px; line-height: 1.5;">
+      O diagnóstico integra levantamento quantitativo estruturado em 8 dimensões de clima organizacional e triangulação de comentários qualitativos abertos, mensurando fatores relacionais (liderança, equipe, pertencimento) e estruturais (reconhecimento, carreira, comunicação, processos).
+    </p>
   </div>
 
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">1. Objetivo</h2>
@@ -1159,7 +1456,19 @@ function buildRelatorioExecutivoReport(session: ClimaSession) {
   <p style="margin:0 0 24px 0; color:#334155; line-height:1.6;">A empresa possui um ativo valioso: ${escapeHtml(strongestDimension ? strongestDimension.name.toLowerCase() : "relações saudáveis, cooperação interna e senso de pertencimento")}. Isso cria uma base favorável para evolução. O próximo passo não é apenas preservar esse clima positivo, mas transformá-lo em uma experiência mais estruturada, justa e previsível. O diagnóstico mostra que o clima não está fragilizado nas relações humanas; ele está pedindo amadurecimento de gestão.</p>
 
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">12. Encaminhamento sugerido</h2>
-  <p style="margin:0 0 0 0; color:#334155; line-height:1.6;">Como desdobramento deste relatório, recomenda-se apresentar à liderança um plano de ação com responsáveis, prazo e indicadores de acompanhamento, priorizando as frentes mais críticas identificadas neste diagnóstico. O valor do relatório está justamente em transformar leitura executiva em decisão prática.</p>
+  <div style="background:#f8fafc !important; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin-bottom:24px;">
+    <p style="margin:0; color:#334155; line-height:1.6; font-size:14px;">Como desdobramento deste relatório, recomenda-se apresentar à liderança um plano de ação com responsáveis, prazo e indicadores de acompanhamento, priorizando as frentes mais críticas identificadas neste diagnóstico. O valor do relatório está justamente em transformar leitura executiva em decisão prática.</p>
+  </div>
+
+  <!-- FOOTER INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Documento confidencial gerado via Stacker AI. Análise quantitativa e qualitativa orientada à tomada de decisão executiva e plano de ação contínuo.
+    </p>
+  </div>
 </section>
 `;
 }
@@ -1449,13 +1758,48 @@ function buildPlanoAcaoReport(session: ClimaSession) {
 <section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
   <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
-  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Plano de Ação Estratégico — Pesquisa de Clima</p>
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Plano de Ação Estratégico • Pesquisa de Clima</p>
     <h1 style="font-size: 28px; font-weight: 700; margin: 0 0 8px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Plano de Ação de Clima Organizacional</h1>
-    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Plano de Implementação em 90 dias • Gerado em ${dateStr}</p>
+    <p style="font-size: 14px; color: #cbd5e1 !important; margin: 0 0 18px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">Implementação Estruturada em 90 Dias • Gerado em ${dateStr}</p>
     <div style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; padding: 8px 24px; border-radius: 20px; font-size: 14px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.2); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
-      Estratégia & Execução de RH
+      Estratégia &amp; Execução de RH
     </div>
+  </div>
+
+  <!-- KPI METRICS GRID -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px;">
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; display: block; margin-bottom: 4px;">Frentes Prioritárias</span>
+      <span style="font-size: 22px; font-weight: 800; color: #0f172a; display: block;">${fronts.length} Frentes</span>
+      <span style="font-size: 11px; color: #64748b;">Ações imediatas e estruturais</span>
+    </div>
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; display: block; margin-bottom: 4px;">Janela de Execução</span>
+      <span style="font-size: 22px; font-weight: 800; color: #0284c7; display: block;">90 Dias</span>
+      <span style="font-size: 11px; color: #64748b;">3 Fases estruturadas (30/60/90)</span>
+    </div>
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #166534; display: block; margin-bottom: 4px;">Ativos a Preservar</span>
+      <span style="font-size: 16px; font-weight: 700; color: #15803d; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${preservePoints[0] || "Capital Relacional"}</span>
+      <span style="font-size: 11px; color: #166534;">${preservePoints.length} pontos mapeados</span>
+    </div>
+    <div style="background: #f8fafc !important; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;">
+      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #854d0e; display: block; margin-bottom: 4px;">Cadência de Gestão</span>
+      <span style="font-size: 16px; font-weight: 700; color: #ca8a04; display: block;">Ritos Quinzenais</span>
+      <span style="font-size: 11px; color: #854d0e;">Acompanhamento com líderes</span>
+    </div>
+  </div>
+
+  <!-- CALLOUT METODOLOGIA -->
+  <div style="background: #f0f9ff !important; border: 1px solid #bae6fd; border-radius: 12px; padding: 18px 20px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+      <span style="background: #0284c7; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Metodologia Stacker</span>
+      <strong style="color: #0369a1; font-size: 13px;">Matriz 90 Dias de Desdobramento Operacional do Clima</strong>
+    </div>
+    <p style="margin: 0; color: #334155; font-size: 13px; line-height: 1.5;">
+      O plano organiza ações com responsáveis claros, prazos de entrega e indicadores de verificação, garantindo que o diagnóstico resulte em transformação real na rotina da equipe.
+    </p>
   </div>
 
   <p style="margin:0 0 24px 0; color:#334155; line-height:1.6;">Com base nos achados enviados, estruturamos um plano de ação em frentes prioritárias, com execução em até 90 dias. A lógica é simples: atacar primeiro os temas que mais fragilizam percepção de justiça, clareza, integração e previsibilidade, sem perder os ativos que hoje sustentam o clima.</p>
@@ -1497,6 +1841,16 @@ function buildPlanoAcaoReport(session: ClimaSession) {
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">Síntese executiva</h2>
   <div style="background:#f8fafc !important; border-left:4px solid #0284c7; padding:18px; border-radius:0 12px 12px 0; margin-bottom:28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
     <p style="margin:0; color:#334155; font-size:14px; line-height:1.6;">${escapeHtml(summary)}</p>
+  </div>
+
+  <!-- FOOTER INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Plano de ação estratégico confidencial gerado via Stacker AI.
+    </p>
   </div>
 </section>
 `;

@@ -408,79 +408,353 @@ export function buildMentorDinamicasReport(
     : [];
 
   const escapeHtml = (value: string) =>
-    value
+    String(value ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
-  const renderList = (items: string[]) =>
-    items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  const dataAtual = new Date().toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 
-  const renderSteps = (items: string[]) =>
-    items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-
-  const blocks = dynamics
+  const renderDynamicBlocks = dynamics
     .map((item, index) => {
       return `
-<section style="margin-top:32px;">
-  <h2 style="font-size:24px; font-weight:700; margin:0 0 16px 0;">
-    Dinâmica ${index + 1}: ${escapeHtml(item.titulo)}
-  </h2>
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 28px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);">
+      
+      <!-- CABEÇALHO DA DINÂMICA -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="background: #0f172a; color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+            Dinâmica ${index + 1}
+          </span>
+          <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;">
+            ${escapeHtml(item.titulo)}
+          </h3>
+        </div>
+        <span style="font-size: 12px; font-weight: 600; color: #0284c7; background: #eff6ff; padding: 3px 10px; border-radius: 12px; border: 1px solid #bfdbfe;">
+          ${escapeHtml(item.tempo)}
+        </span>
+      </div>
 
-  <p style="margin:0 0 12px 0;"><strong>Objetivo:</strong> ${escapeHtml(item.objetivo)}</p>
-  <p style="margin:0 0 12px 0;"><strong>Participantes:</strong> ${escapeHtml(item.participantes)}</p>
-  <p style="margin:0 0 16px 0;"><strong>Tempo estimado:</strong> ${escapeHtml(item.tempo)}</p>
+      <!-- GRID DE PARÂMETROS DA ATIVIDADE -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 20px;">
+        <div>
+          <p style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748b; margin: 0 0 2px;">Objetivo Central</p>
+          <p style="font-size: 13px; font-weight: 600; color: #0f172a; margin: 0;">${escapeHtml(item.objetivo)}</p>
+        </div>
+        <div>
+          <p style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748b; margin: 0 0 2px;">Participantes</p>
+          <p style="font-size: 13px; font-weight: 600; color: #0f172a; margin: 0;">${escapeHtml(item.participantes)}</p>
+        </div>
+        <div>
+          <p style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748b; margin: 0 0 2px;">Materiais &amp; Recursos</p>
+          <p style="font-size: 13px; color: #334155; margin: 0;">${escapeHtml(item.materiais.join(", "))}</p>
+        </div>
+      </div>
 
-  <h3 style="font-size:18px; font-weight:700; margin:20px 0 10px 0;">Materiais necessários</h3>
-  <ul style="margin:0 0 16px 22px; padding:0;">
-    ${renderList(item.materiais)}
-  </ul>
+      <!-- PASSO A PASSO EXECUTIVO -->
+      <div style="margin-bottom: 20px;">
+        <h4 style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+          Passo a Passo de Aplicação
+        </h4>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          ${item.passos
+            .map(
+              (step, stepIdx) => `
+            <div style="display: flex; align-items: flex-start; gap: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px;">
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #0f172a; color: #ffffff; font-size: 11px; font-weight: 700; shrink: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+                ${stepIdx + 1}
+              </span>
+              <p style="font-size: 13px; color: #1e293b; margin: 0; line-height: 1.5;">
+                ${escapeHtml(step)}
+              </p>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
 
-  <h3 style="font-size:18px; font-weight:700; margin:20px 0 10px 0;">Passo a passo</h3>
-  <ol style="margin:0 0 16px 22px; padding:0;">
-    ${renderSteps(item.passos)}
-  </ol>
+      <!-- CRITÉRIOS DE AVALIAÇÃO (RÉGUA 1 A 5) -->
+      <div style="margin-bottom: 20px;">
+        <h4 style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.5px;">
+          Critérios Específicos de Observação (Escala 1 a 5)
+        </h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          ${item.criterios
+            .map(
+              (crit) => `
+            <span style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 16px; display: inline-block; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+              • ${escapeHtml(crit)}
+            </span>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
 
-  <h3 style="font-size:18px; font-weight:700; margin:20px 0 10px 0;">Critérios de avaliação (1 a 5)</h3>
-  <ul style="margin:0 0 16px 22px; padding:0;">
-    ${renderList(item.criterios)}
-  </ul>
+      <!-- CARDS LADO A LADO: ERROS COMUNS E VARIAÇÕES INCLUSIVAS -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 16px;">
+        
+        <!-- CARD: ERROS COMUNS / SINAIS DE ALERTA -->
+        <div style="background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 8px; padding: 14px 16px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <p style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #92400e; margin: 0 0 6px; letter-spacing: 0.5px;">
+            Sinais de Alerta / Comportamentos Disfuncionais
+          </p>
+          <ul style="margin: 0; padding-left: 18px; font-size: 12px; color: #92400e; line-height: 1.6;">
+            ${item.erros.map((err) => `<li>${escapeHtml(err)}</li>`).join("")}
+          </ul>
+        </div>
 
-  <h3 style="font-size:18px; font-weight:700; margin:20px 0 10px 0;">Erros comuns a observar</h3>
-  <ul style="margin:0 0 16px 22px; padding:0;">
-    ${renderList(item.erros)}
-  </ul>
+        <!-- CARD: VARIAÇÕES INCLUSIVAS / ADAPTAÇÕES -->
+        <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 8px; padding: 14px 16px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <p style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #0369a1; margin: 0 0 6px; letter-spacing: 0.5px;">
+            Variações Inclusivas &amp; Acessibilidade
+          </p>
+          <ul style="margin: 0; padding-left: 18px; font-size: 12px; color: #0369a1; line-height: 1.6;">
+            ${item.variacoes.map((v) => `<li>${escapeHtml(v)}</li>`).join("")}
+          </ul>
+        </div>
 
-  <h3 style="font-size:18px; font-weight:700; margin:20px 0 10px 0;">Variações inclusivas</h3>
-  <ul style="margin:0 0 16px 22px; padding:0;">
-    ${renderList(item.variacoes)}
-  </ul>
+      </div>
 
-  <h3 style="font-size:18px; font-weight:700; margin:20px 0 10px 0;">Notas para o avaliador</h3>
-  <p style="margin:0 0 8px 0;">${escapeHtml(item.nota)}</p>
-</section>
-      `.trim();
+      <!-- NOTAS PARA O AVALIADOR -->
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #64748b; border-radius: 8px; padding: 12px 16px;">
+        <p style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #475569; margin: 0 0 4px; letter-spacing: 0.5px;">
+          Evidências Práticas a Registrar
+        </p>
+        <p style="font-size: 13px; color: #334155; margin: 0; line-height: 1.5;">
+          ${escapeHtml(item.nota)}
+        </p>
+      </div>
+
+    </div>
+      `;
     })
     .join("");
 
   return `
-<section>
-  <h1 style="font-size:32px; font-weight:800; margin:0 0 20px 0;">Mentor de Dinâmicas</h1>
+<style>
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+  }
+</style>
 
-  <p style="margin:0 0 20px 0;"><strong>Categoria selecionada:</strong> ${escapeHtml(categoria)}</p>
+<section style="background:#ffffff; border-radius:16px; padding:32px; color:#334155; margin-bottom:24px; font-family: system-ui, -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
 
-  <h2 style="font-size:22px; font-weight:700; margin:0 0 12px 0;">Orientações gerais</h2>
-  <ul style="margin:0 0 24px 22px; padding:0;">
-    <li>Explique o propósito da dinâmica antes de iniciar.</li>
-    <li>Evite constrangimentos e preserve o respeito ao participante.</li>
-    <li>Permita alternativas de participação: falar, escrever ou desenhar.</li>
-    <li>Registre comportamentos observáveis: o que a pessoa diz, faz e decide.</li>
-    <li>Use escala de 1 a 5: 1 = não demonstra, 3 = mediano/aceitável, 5 = excelente e consistente.</li>
-  </ul>
+  <!-- CAPA / CABEÇALHO DO RELATÓRIO -->
+  <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; border-radius: 14px; padding: 32px 24px; color: #ffffff !important; text-align: center; margin-bottom: 28px; box-shadow: 0 4px 12px rgba(15,23,42,0.15); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8 !important; margin: 0 0 8px; font-weight:600; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      METODOLOGIA DE AVALIAÇÃO PRÁTICA • R&amp;S E DESENVOLVIMENTO DE LIDERANÇAS
+    </p>
+    <h1 style="font-size: 28px; font-weight: 800; margin: 0 0 6px; color: #ffffff !important; letter-spacing: -0.5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Guia Executivo de Dinâmicas de Grupo
+    </h1>
+    <p style="font-size: 18px; font-weight: 600; color: #38bdf8 !important; margin: 0 0 16px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Eixo de Avaliação: ${escapeHtml(categoria)}
+    </p>
+    <div style="margin-bottom: 12px;">
+      <span style="display: inline-block; background: #0284c7 !important; color: #ffffff !important; font-size: 12px; font-weight: 700; padding: 4px 14px; border-radius: 20px; letter-spacing: 0.5px; text-transform: uppercase; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+        Roteiros Homologados • Observação Comportamental
+      </span>
+    </div>
+    <p style="font-size: 13px; color: #cbd5e1 !important; margin: 0; font-weight: 400; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      Emitido em ${dataAtual} • Stacker Corporate Assessment
+    </p>
+  </div>
 
-  ${blocks}
+  <!-- CONTEXTO E METODOLOGIA -->
+  <div style="background: #f0f9ff; border-left: 4px solid #0284c7; border-radius: 8px; padding: 16px 20px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #0369a1; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      <strong>Diretriz Metodológica:</strong> Este instrumental estrutura roteiros práticos de simulação comportamental para mensurar a competência de <strong>${escapeHtml(categoria)}</strong>. As dinâmicas são desenhadas para revelar evidências factuais de atuação sob cenários controlados, garantindo critérios objetivos de pontuação, preservação da integridade do participante e adaptação inclusiva.
+    </p>
+  </div>
+
+  <!-- QUADRO DE METADADOS / KPIS EXECUTIVOS -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 32px;">
+    
+    <div style="background: #eff6ff; border: 2px solid #0284c7; border-radius: 10px; padding: 14px 16px; text-align: center; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #0284c7; margin: 0 0 4px; font-weight: 700;">Competência Foco</p>
+      <p style="font-size: 16px; font-weight: 800; color: #0284c7; margin: 0;">${escapeHtml(categoria)}</p>
+      <span style="font-size: 11px; color: #0369a1;">eixo comportamental</span>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-align: center;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #64748b; margin: 0 0 4px; font-weight: 600;">Roteiros Disponíveis</p>
+      <p style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0;">${dynamics.length}</p>
+      <span style="font-size: 11px; color: #64748b;">dinâmicas validadas</span>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-align: center;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #64748b; margin: 0 0 4px; font-weight: 600;">Régua Avaliativa</p>
+      <p style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0;">Escala 1 a 5</p>
+      <span style="font-size: 11px; color: #64748b;">matriz BARS</span>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-align: center;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #64748b; margin: 0 0 4px; font-weight: 600;">Tempo de Aplicação</p>
+      <p style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0;">10 a 20 min</p>
+      <span style="font-size: 11px; color: #64748b;">por atividade</span>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-align: center;">
+      <p style="font-size: 11px; text-transform: uppercase; color: #64748b; margin: 0 0 4px; font-weight: 600;">Modalidade</p>
+      <p style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0;">Híbrido</p>
+      <span style="font-size: 11px; color: #64748b;">presencial ou remoto</span>
+    </div>
+
+  </div>
+
+  <!-- SEÇÃO 1: PROTOCOLO DE CONDUÇÃO E POSTURA DO FACILITADOR -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    1. Protocolo de Condução &amp; Diretrizes do Facilitador
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 16px; line-height: 1.5;">
+    Normas de governança para aplicação ética, transparente e livre de constrangimento.
+  </p>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 32px;">
+    
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+      <p style="font-size: 13px; font-weight: 700; color: #0f172a; margin: 0 0 4px;">1. Propósito Transparente</p>
+      <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">
+        Apresente as regras com clareza antes de iniciar. O candidato precisa entender o objetivo prático do exercício.
+      </p>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+      <p style="font-size: 13px; font-weight: 700; color: #0f172a; margin: 0 0 4px;">2. Zero Constrangimento</p>
+      <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">
+        Preserve a dignidade e a integridade de todos. Dinâmicas de pressão emocional ou pegadinhas são terminantemente vedadas.
+      </p>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+      <p style="font-size: 13px; font-weight: 700; color: #0f172a; margin: 0 0 4px;">3. Inclusão &amp; Múltiplos Canais</p>
+      <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">
+        Permita diferentes formatos de resposta (fala, texto ou desenho) quando a habilidade essencial não for puramente oratória.
+      </p>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+      <p style="font-size: 13px; font-weight: 700; color: #0f172a; margin: 0 0 4px;">4. Registro Factual</p>
+      <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.5;">
+        Anotar comportamentos observáveis: o que a pessoa disse, como reagiu e qual decisão tomou, evitando achismos subjetivos.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- SEÇÃO 2: ROTEIROS DE DINÂMICAS -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    2. Roteiros Detalhados de Dinâmicas
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 18px; line-height: 1.5;">
+    Atividades estruturadas com foco na avaliação da competência <strong>${escapeHtml(categoria)}</strong>.
+  </p>
+
+  ${renderDynamicBlocks}
+
+  <!-- SEÇÃO 3: RÉGUA DE PONTUAÇÃO PADRONIZADA (BARS 1 A 5) -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    3. Régua de Pontuação Padronizada (Escala BARS 1 a 5)
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 16px; line-height: 1.5;">
+    Diretriz de calibração para atribuição de notas de 1 a 5 com base em comportamentos factuais observados.
+  </p>
+
+  <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 32px;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+      <thead>
+        <tr style="background: #0f172a; color: #ffffff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; width: 80px; text-align: center;">Nível</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px; width: 140px;">Classificação</th>
+          <th style="padding: 12px 16px; font-weight: 700; text-transform: uppercase; font-size: 11px;">Comportamento Típico Observado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background: #ffffff; border-top: 1px solid #e2e8f0;">
+          <td style="padding: 12px 16px; text-align: center; font-weight: 800; color: #ef4444;">1</td>
+          <td style="padding: 12px 16px; font-weight: 700; color: #ef4444;">Não Demonstra</td>
+          <td style="padding: 12px 16px; color: #475569;">Apresenta bloqueio evidente, postura desestruturada ou atitudes contrárias à competência requerida.</td>
+        </tr>
+        <tr style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+          <td style="padding: 12px 16px; text-align: center; font-weight: 800; color: #f59e0b;">2</td>
+          <td style="padding: 12px 16px; font-weight: 700; color: #f59e0b;">Em Desenvolvimento</td>
+          <td style="padding: 12px 16px; color: #475569;">Demonstra a competência de forma hesitante, inconsistente ou apenas quando provocado pelo facilitador.</td>
+        </tr>
+        <tr style="background: #ffffff; border-top: 1px solid #e2e8f0;">
+          <td style="padding: 12px 16px; text-align: center; font-weight: 800; color: #0284c7;">3</td>
+          <td style="padding: 12px 16px; font-weight: 700; color: #0284c7;">Adequado / Esperado</td>
+          <td style="padding: 12px 16px; color: #475569;">Atende ao padrão corporativo com segurança, autonomia e consistência durante todo o exercício.</td>
+        </tr>
+        <tr style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+          <td style="padding: 12px 16px; text-align: center; font-weight: 800; color: #10b981;">4</td>
+          <td style="padding: 12px 16px; font-weight: 700; color: #10b981;">Avançado</td>
+          <td style="padding: 12px 16px; color: #475569;">Destaca-se positivamente, facilita a atuação dos demais participantes e mantém alto nível de clareza e entrega.</td>
+        </tr>
+        <tr style="background: #ffffff; border-top: 1px solid #e2e8f0;">
+          <td style="padding: 12px 16px; text-align: center; font-weight: 800; color: #8b5cf6;">5</td>
+          <td style="padding: 12px 16px; font-weight: 700; color: #8b5cf6;">Excepcional / Modelo</td>
+          <td style="padding: 12px 16px; color: #475569;">Atuação fora da curva; demonstra maestria natural, eleva a barra do grupo e serve como referência executiva.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SEÇÃO 4: MITIGAÇÃO DE VIESES E CALIBRAÇÃO -->
+  <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 32px 0 6px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
+    4. Mitigação de Vieses Cognitivos do Avaliador
+  </h2>
+  <p style="font-size: 13px; color: #64748b; margin: 0 0 16px; line-height: 1.5;">
+    Cuidados essenciais para manter a imparcialidade e a conformidade técnica da avaliação.
+  </p>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 32px;">
+    
+    <!-- CARD: BOAS PRÁTICAS -->
+    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #10b981; border-radius: 10px; padding: 20px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      <p style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #166534; margin: 0 0 4px; letter-spacing: 0.5px;">Boas Práticas de Calibração</p>
+      <h3 style="font-size: 15px; font-weight: 700; color: #14532d; margin: 0 0 10px;">Postura Recomendada</h3>
+      <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #166534; line-height: 1.7;">
+        <li>Conduza a avaliação com múltiplos observadores sempre que possível para cruzar percepções.</li>
+        <li>Avalie o que a pessoa efetivamente fez, e não o que você presume que ela faria.</li>
+        <li>Considere a evolução do participante ao longo das etapas da dinâmica.</li>
+      </ul>
+    </div>
+
+    <!-- CARD: VIESES A EVITAR -->
+    <div style="background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 20px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+      <p style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #92400e; margin: 0 0 4px; letter-spacing: 0.5px;">Vieses Comuns</p>
+      <h3 style="font-size: 15px; font-weight: 700; color: #78350f; margin: 0 0 10px;">Armadilhas a Evitar</h3>
+      <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #92400e; line-height: 1.7;">
+        <li><strong>Efeito Halo/Horn:</strong> Não permita que uma característica pontual contamine toda a nota do candidato.</li>
+        <li><strong>Viés de Afinidade:</strong> Evite favorecer participantes cujo estilo de comunicação seja semelhante ao seu.</li>
+        <li><strong>Confundir Extroversão com Competência:</strong> Participantes comunicativos nem sempre entregam os melhores resultados.</li>
+      </ul>
+    </div>
+
+  </div>
+
+    <!-- RODAPÉ INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Análise executiva confidencial gerada via Stacker AI.
+    </p>
+  </div>
+
 </section>
   `.trim();
 }

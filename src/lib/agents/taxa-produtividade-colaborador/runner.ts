@@ -193,6 +193,17 @@ export function buildProdutividadeColaboradorReport(rawAnswers: Session) {
     </div>
   </div>
 
+  <!-- CALLOUT METODOLOGIA STACKER -->
+  <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; border: 1px solid #bae6fd; border-left: 5px solid #0284c7 !important; border-radius: 12px; padding: 18px 22px; margin-bottom: 28px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+      <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #0284c7;"></span>
+      <strong style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #0369a1;">Metodologia Stacker de Produtividade &amp; Performance</strong>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #0c4a6e; line-height: 1.6;">
+      Este diagnóstico correlaciona entregas quantitativas, taxa horária apurada, retorno financeiro sobre o custo do profissional e variáveis qualitativas de contexto operacional. A avaliação orienta decisões justas de gestão de pessoas, capacitação direcionada e balanceamento de capacidade de equipe.
+    </p>
+  </div>
+
   <!-- SEÇÃO 1: RESUMO EXECUTIVO -->
   <h2 style="font-size:18px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-top:32px;">1. RESUMO EXECUTIVO</h2>
   <table class="prod-table">
@@ -424,6 +435,16 @@ export function buildProdutividadeColaboradorReport(rawAnswers: Session) {
       <strong style="color:#0f172a; font-size:14px; display:block; margin-bottom:6px;">3. Reavaliação no Novo Ciclo</strong>
       <p style="margin:0; font-size:13px; color:#475569; line-height:1.5;">Executar nova apuração integrada após 30 a 60 dias para mensurar o ganho real de produtividade.</p>
     </div>
+  </div>
+
+  <!-- FOOTER INSTITUCIONAL STACKER -->
+  <div style="border-top: 1px solid #e2e8f0; margin-top: 48px; padding-top: 24px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
+    <p style="margin: 0 0 4px; font-weight: 600; color: #475569;">
+      Stacker RH • Inteligência Organizacional &amp; Gestão Estratégica
+    </p>
+    <p style="margin: 0; font-size: 11px; color: #94a3b8;">
+      Análise executiva confidencial gerada via Stacker AI.
+    </p>
   </div>
 
 </section>

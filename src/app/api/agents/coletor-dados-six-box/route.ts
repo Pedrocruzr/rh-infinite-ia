@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
         assessmentId: data.id,
       },
       completed: true,
-      reply: "Relatório gerado com sucesso e disponível em Relatórios Stackers.",
+      reply: "",
       reportMarkdown,
       assessmentId: data.id,
     });
