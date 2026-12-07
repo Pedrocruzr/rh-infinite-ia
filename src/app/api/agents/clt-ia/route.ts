@@ -2,7 +2,11 @@ export const maxDuration = 60;
 
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { formatCltAnswer, searchCltKnowledge } from "@/lib/agents/clt-ia/pdf-search";
+import {
+  formatCltAnswer,
+  generateCltAnswer,
+  searchCltKnowledge,
+} from "@/lib/agents/clt-ia/pdf-search";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -17,6 +21,21 @@ export async function POST(request: Request) {
         : typeof body?.query === "string"
           ? body.query.trim()
           : "";
+
+    const rawHistory = Array.isArray(body?.history) ? body.history : [];
+    const history = rawHistory
+      .filter(
+        (item: any) =>
+          item &&
+          (item.role === "user" || item.role === "assistant") &&
+          typeof item.content === "string" &&
+          item.content.trim().length > 0 &&
+          item.id !== "intro"
+      )
+      .map((item: any) => ({
+        role: item.role as "user" | "assistant",
+        content: String(item.content).trim(),
+      }));
 
     if (!query) {
       return NextResponse.json(
@@ -68,10 +87,14 @@ export async function POST(request: Request) {
       actualPlanCode = plan?.code;
     }
 
-    const isRecrutamentoPlan = actualPlanCode === "recrutamento" || actualPlanCode === "recrutamento_selecao";
+    const isRecrutamentoPlan =
+      actualPlanCode === "recrutamento" ||
+      actualPlanCode === "recrutamento_selecao";
 
     const normalizedStatus = (subscription?.status || "").toLowerCase();
-    const isMainActive = new Set(["active", "paid", "ativo"]).has(normalizedStatus);
+    const isMainActive = new Set(["active", "paid", "ativo"]).has(
+      normalizedStatus
+    );
 
     const isTrialingAndNotExpired =
       normalizedStatus === "trialing" &&
@@ -83,13 +106,22 @@ export async function POST(request: Request) {
       subscription?.current_period_end &&
       new Date(subscription.current_period_end) > new Date();
 
-    const isBypassUser = user.email?.toLowerCase() === "rnsantos27@gmail.com";
+    const isBypassUser =
+      user.email?.toLowerCase() === "rnsantos27@gmail.com" ||
+      user.email?.toLowerCase() === "pedrocruzr@gmail.com" ||
+      user.email?.toLowerCase() === "suporte@stackercompany.com.br";
 
-    if (!isMainActive && !isTrialingAndNotExpired && !isCanceledButNotExpired && !isBypassUser) {
+    if (
+      !isMainActive &&
+      !isTrialingAndNotExpired &&
+      !isCanceledButNotExpired &&
+      !isBypassUser
+    ) {
       return NextResponse.json(
         {
           ok: false,
-          reply: "Assinatura inativa ou suspensa. Ative o plano completo para poder usar a CLT IA.",
+          reply:
+            "Assinatura inativa ou suspensa. Ative o plano completo para poder usar a CLT IA.",
         },
         { status: 403 }
       );
@@ -125,10 +157,18 @@ export async function POST(request: Request) {
       }
     }
 
-    // 5. Execute search
-    const result = await searchCltKnowledge(query);
+    // 5. Execute search using both current query and conversation context
+    const historyText = history.map((h: { content: string }) => h.content).join(" ");
+    const result = await searchCltKnowledge(query, historyText);
 
-    // 6. Record run and deduct credits
+    // 6. Generate intelligent response using OpenAI with strict legal grounding
+    const replyText = await generateCltAnswer({
+      query,
+      history,
+      matches: result.matches,
+    });
+
+    // 7. Record run and deduct credits
     const { data: insertedRun } = await supabase
       .from("agent_runs")
       .insert({
@@ -136,35 +176,38 @@ export async function POST(request: Request) {
         agent_id: agent?.id || null,
         status: "success",
         input_summary: query,
-        output_summary: result.matches.slice(0, 3).map(m => m.article).join(", ") || "nenhum resultado",
+        output_summary:
+          result.matches
+            .slice(0, 3)
+            .map((m) => m.article)
+            .join(", ") || "nenhum resultado",
         credits_consumed: isRecrutamentoPlan ? 0 : requiredCredits,
-        prompt_version: "clt-search-v1",
+        prompt_version: "clt-ai-v2-llm",
         metadata: {
           query,
-          matchesCount: result.matches.length
+          historyTurns: history.length,
+          matchesCount: result.matches.length,
         },
       })
       .select("id")
       .single();
 
     if (insertedRun && !isRecrutamentoPlan) {
-      await supabase
-        .from("usage_events")
-        .insert({
-          user_id: user.id,
-          agent_id: agent?.id || null,
-          agent_run_id: insertedRun.id,
-          event_type: "agent_execution",
-          credits_delta: -requiredCredits,
-          metadata: {
-            slug: "clt-ia"
-          },
-        });
+      await supabase.from("usage_events").insert({
+        user_id: user.id,
+        agent_id: agent?.id || null,
+        agent_run_id: insertedRun.id,
+        event_type: "agent_execution",
+        credits_delta: -requiredCredits,
+        metadata: {
+          slug: "clt-ia",
+        },
+      });
     }
 
     return NextResponse.json({
       ok: true,
-      reply: formatCltAnswer(query, result.matches),
+      reply: replyText,
       matches: result.matches.map((item) => ({
         article: item.article,
         theme: item.theme,

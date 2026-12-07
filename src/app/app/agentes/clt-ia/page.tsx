@@ -139,12 +139,19 @@ export default function CltIaPage() {
     setLoading(true);
 
     try {
+      const historyPayload = messages
+        .filter((m) => m.id !== "intro")
+        .map((m) => ({ role: m.role, content: m.content }));
+
       const response = await fetch("/api/agents/clt-ia", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ message: query }),
+        body: JSON.stringify({
+          message: query,
+          history: historyPayload,
+        }),
       });
 
       const data = await response.json().catch(() => null);
@@ -345,6 +352,28 @@ export default function CltIaPage() {
                           <p className="mt-3 text-sm leading-7 text-[#8f98a6] sm:text-[15px]">
                             CLT IA pronto. Digite um tema, artigo ou dúvida. Exemplo: prazo de pagamento de rescisão, art. 477, horas extras, férias, CTPS.
                           </p>
+
+                          <div className="mt-6 flex flex-wrap justify-center gap-2 max-w-2xl">
+                            {[
+                              "Qual o prazo de pagamento da rescisão?",
+                              "Quantos dias a empresa tem para assinar a CTPS?",
+                              "Qual o adicional mínimo da hora extra?",
+                              "Quanto tempo posso vender de férias?",
+                              "Qual o limite do contrato de experiência?",
+                            ].map((suggestion) => (
+                              <button
+                                key={suggestion}
+                                type="button"
+                                onClick={() => {
+                                  setInput(suggestion);
+                                  setTimeout(() => inputRef.current?.focus(), 0);
+                                }}
+                                className="rounded-full border border-border bg-card px-3.5 py-1.5 text-xs text-muted-foreground transition hover:border-foreground/40 hover:text-foreground dark:border-[#202834] dark:bg-[#0c1118] dark:text-[#9ba8b8] dark:hover:border-[#3b4b61] dark:hover:text-[#f3f5f7]"
+                              >
+                                {suggestion}
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       ) : (
                         <div
