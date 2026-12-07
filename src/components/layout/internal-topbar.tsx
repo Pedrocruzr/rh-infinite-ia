@@ -12,6 +12,7 @@ import {
   Menu,
   Scale,
   Settings2,
+  ShieldCheck,
   UserMinus,
   X,
 } from "lucide-react";
@@ -166,6 +167,19 @@ export function InternalTopbar({
                   <span>{item.label}</span>
                 </Link>
               ))}
+
+              {email.trim().toLowerCase() === "pedrocruzr@gmail.com" ? (
+                <div className="mt-2 border-t border-neutral-200 pt-2 dark:border-[#24405f]">
+                  <Link
+                    href="/app/admin/acessos"
+                    className="flex items-center gap-3 rounded-xl bg-sky-500/10 px-3 py-3 text-sm font-semibold text-sky-700 transition hover:bg-sky-500/15 dark:bg-sky-400/10 dark:text-sky-200"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <ShieldCheck className="h-4 w-4 shrink-0" />
+                    <span>Admin Acessos</span>
+                  </Link>
+                </div>
+              ) : null}
             </nav>
           </aside>
         </div>

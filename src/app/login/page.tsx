@@ -14,7 +14,10 @@ import { createClient } from "@/lib/supabase/client";
 export default function LoginPage() {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const getOriginUrl = () =>
+    typeof window !== "undefined"
+      ? window.location.origin
+      : process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const googleOAuthEnabled = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true";
 
   const [email, setEmail] = useState("");
@@ -71,7 +74,7 @@ export default function LoginPage() {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${siteUrl}/auth/callback?next=/app/agentes`,
+          redirectTo: `${getOriginUrl()}/auth/callback?next=/app/agentes`,
         },
       });
 
@@ -155,7 +158,7 @@ export default function LoginPage() {
         type: "signup",
         email,
         options: {
-          emailRedirectTo: `${siteUrl}/auth/confirm?next=/app/agentes`,
+          emailRedirectTo: `${getOriginUrl()}/auth/confirm?next=/app/agentes`,
         },
       });
 

@@ -11,6 +11,7 @@ import {
   FileText,
   Scale,
   Settings2,
+  ShieldCheck,
   UserMinus,
 } from "lucide-react";
 import { InternalTopbar } from "@/components/layout/internal-topbar";
@@ -155,7 +156,9 @@ export default async function InternalAppLayout({
     subscription?.current_period_end &&
     new Date(subscription.current_period_end) > new Date();
 
-  const accountStatus = (isMainActive || isTrialingAndNotExpired || isCanceledButNotExpired || user.email?.toLowerCase() === "rnsantos27@gmail.com")
+  const isSuperAdmin = user.email?.trim().toLowerCase() === "pedrocruzr@gmail.com";
+
+  const accountStatus = (isMainActive || isTrialingAndNotExpired || isCanceledButNotExpired || isSuperAdmin || user.email?.toLowerCase() === "rnsantos27@gmail.com")
     ? "Ativo"
     : "Inativo";
 
@@ -243,6 +246,18 @@ export default async function InternalAppLayout({
                 <span>{item.label}</span>
               </Link>
             ))}
+
+            {isSuperAdmin ? (
+              <div className="pt-3 mt-3 border-t border-neutral-200 dark:border-[#122033]">
+                <Link
+                  href="/app/admin/acessos"
+                  className="flex items-center gap-3 rounded-xl border border-sky-500/20 bg-sky-500/10 px-3 py-2.5 text-sm font-semibold text-sky-700 transition hover:bg-sky-500/15 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-200 dark:hover:bg-sky-400/15"
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span>Admin Acessos</span>
+                </Link>
+              </div>
+            ) : null}
           </nav>
         </aside>
 
