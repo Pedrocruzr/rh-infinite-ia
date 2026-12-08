@@ -174,6 +174,37 @@ function getCategoryStyle(category: string) {
 export default function AgentesPage() {
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [planCode, setPlanCode] = useState<string>("start");
+  const [behavioralQuota, setBehavioralQuota] = useState<{
+    applies: boolean;
+    isUnlimited: boolean;
+    cycleEnd: string | null;
+    tests: Record<
+      string,
+      { used: number; remaining: number; limit: number; blocked: boolean; label: string }
+    >;
+  } | null>(null);
+  const [quotaModalTest, setQuotaModalTest] = useState<{
+    label: string;
+    used: number;
+    limit: number;
+    cycleEnd: string | null;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/account/behavioral-quota", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.ok) {
+          setBehavioralQuota({
+            applies: Boolean(data.applies),
+            isUnlimited: Boolean(data.isUnlimited),
+            cycleEnd: data.cycleEnd || null,
+            tests: data.tests || {},
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -364,6 +395,77 @@ export default function AgentesPage() {
                       );
                     }
 
+                    const testQuota =
+                      behavioralQuota?.applies && !behavioralQuota.isUnlimited
+                        ? behavioralQuota.tests[agent.slug]
+                        : undefined;
+
+                    if (testQuota?.blocked) {
+                      return (
+                        <div
+                          key={agent.slug}
+                          onClick={() =>
+                            setQuotaModalTest({
+                              label: testQuota.label || agent.displayName,
+                              used: testQuota.used,
+                              limit: testQuota.limit,
+                              cycleEnd: behavioralQuota?.cycleEnd || null,
+                            })
+                          }
+                          className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[1.9rem] border border-rose-200/80 bg-white/90 shadow-[0_18px_50px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:border-rose-300 dark:border-rose-500/20 dark:bg-[#102033]/78"
+                        >
+                          <div className="relative h-52 shrink-0 overflow-hidden filter grayscale opacity-65">
+                            <Image
+                              src={agent.image}
+                              alt={agent.displayName}
+                              fill
+                              className="object-cover dark:hidden"
+                              sizes="(max-width: 1280px) 100vw, 33vw"
+                            />
+                            <Image
+                              src={agent.imageDark}
+                              alt={agent.displayName}
+                              fill
+                              className="hidden object-cover dark:block"
+                              sizes="(max-width: 1280px) 100vw, 33vw"
+                            />
+                            <div className={`absolute inset-0 bg-gradient-to-t ${style.accent}`} />
+                            <div className="absolute inset-x-0 bottom-0 p-5 flex items-center justify-between gap-2">
+                              <div className={`inline-flex rounded-full border px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] backdrop-blur-sm ${style.categoryBadge}`}>
+                                {agent.category}
+                              </div>
+                              <div className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.10em] text-rose-700 backdrop-blur-sm dark:text-rose-200">
+                                <Lock className="h-3 w-3" />
+                                {testQuota.used}/{testQuota.limit} usados
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className={`flex flex-1 flex-col p-6 opacity-80 ${style.surface}`}>
+                            <div className="flex items-start justify-between gap-4">
+                              <h3 className="text-2xl font-semibold leading-tight text-slate-600 dark:text-slate-300">
+                                {agent.displayName}
+                              </h3>
+                            </div>
+
+                            <p className="mt-3 text-base leading-7 text-slate-500 dark:text-slate-400">
+                              {agent.shortDescription}
+                            </p>
+
+                            <div className="mt-auto flex items-center justify-between pt-6">
+                              <span className="text-sm font-medium text-rose-600 dark:text-rose-300">
+                                Limite do ciclo atingido
+                              </span>
+                              <span className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300">
+                                Ver detalhes
+                                <ArrowRight className="h-4 w-4" />
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
                     return (
                       <Link
                         key={agent.slug}
@@ -386,10 +488,15 @@ export default function AgentesPage() {
                             sizes="(max-width: 1280px) 100vw, 33vw"
                           />
                           <div className={`absolute inset-0 bg-gradient-to-t ${style.accent}`} />
-                          <div className="absolute inset-x-0 bottom-0 p-5">
+                          <div className="absolute inset-x-0 bottom-0 p-5 flex items-center justify-between gap-2">
                             <div className={`inline-flex rounded-full border px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] backdrop-blur-sm ${style.categoryBadge}`}>
                               {agent.category}
                             </div>
+                            {testQuota ? (
+                              <div className="inline-flex items-center rounded-full border border-emerald-400/30 bg-emerald-950/70 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200 backdrop-blur-sm">
+                                {testQuota.remaining}/{testQuota.limit} disponíveis
+                              </div>
+                            ) : null}
                           </div>
                         </div>
 
@@ -406,7 +513,11 @@ export default function AgentesPage() {
 
                           <div className="mt-auto flex items-center justify-between pt-6">
                             <span className="text-sm text-slate-500 dark:text-slate-400">
-                              {agent.active ? "Ativo" : "Indisponível"}
+                              {testQuota
+                                ? `${testQuota.remaining} de ${testQuota.limit} no ciclo`
+                                : agent.active
+                                  ? "Ativo"
+                                  : "Indisponível"}
                             </span>
                             <span className="inline-flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-white">
                               Abrir agente
@@ -423,6 +534,57 @@ export default function AgentesPage() {
           })}
         </div>
       </div>
+
+      {/* Modal Limite de Testes Comportamentais (Plano Completo) */}
+      {quotaModalTest && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+          <div className="relative w-full max-w-md overflow-hidden rounded-[2.2rem] border border-slate-200/80 bg-white/95 p-8 shadow-2xl dark:border-white/10 dark:bg-[#0c1929]/95">
+            <button
+              onClick={() => setQuotaModalTest(null)}
+              className="absolute right-6 top-6 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="flex flex-col items-center text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-rose-700 dark:text-rose-200">
+                <Lock className="h-3.5 w-3.5" />
+                Limite do ciclo atingido
+              </div>
+
+              <h2 className="mt-5 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                {quotaModalTest.label}
+              </h2>
+
+              <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Você já utilizou <strong>{quotaModalTest.used} de {quotaModalTest.limit}</strong> testes inclusos neste ciclo do <strong>Plano Completo</strong>.
+              </p>
+
+              <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                {quotaModalTest.cycleEnd
+                  ? `Sua cota de ${quotaModalTest.limit} testes renovará automaticamente em ${new Intl.DateTimeFormat("pt-BR").format(new Date(quotaModalTest.cycleEnd))}.`
+                  : `Sua cota de ${quotaModalTest.limit} testes renova automaticamente na próxima renovação da assinatura.`}
+              </p>
+
+              <div className="mt-6 flex w-full flex-col gap-2">
+                <Link
+                  href="/app/recrutador/assessments"
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-500"
+                >
+                  Ver Relatórios Stackers
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setQuotaModalTest(null)}
+                  className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal Promocional / Upgrade */}
       {isUpgradeModalOpen && (

@@ -1,8 +1,13 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Download, FileText, Sparkles, Lock } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/auth/session";
+import {
+  getBehavioralTestQuota,
+  isBehavioralTestSlug,
+} from "@/lib/auth/behavioral-quota";
 import RegenerateReportDialog from "@/components/assessments/regenerate-report-dialog";
 import AssessmentReportContent from "@/components/assessments/assessment-report-content";
 import UnlockReportButton from "@/components/assessments/unlock-report-button";
@@ -62,6 +67,29 @@ export default async function RecruiterAssessmentDetailPage({ params }: Props) {
     .maybeSingle();
 
   const cost = agent?.credit_cost ?? 2;
+
+  let includedPlanQuota: {
+    used: number;
+    limit: number;
+    blocked: boolean;
+    label: string;
+  } | null = null;
+
+  const agentSlugStr = String(assessment.agent_slug || "");
+  if (!isUnlocked && isBehavioralTestSlug(agentSlugStr)) {
+    const cookieStore = await cookies();
+    const simulatedPlan = cookieStore.get("simulated_plan_code")?.value;
+    const quotaSummary = await getBehavioralTestQuota(supabase, user, simulatedPlan);
+    if (quotaSummary.applies && !quotaSummary.isUnlimited) {
+      const q = quotaSummary.tests[agentSlugStr];
+      includedPlanQuota = {
+        used: q.unlockedInCycle,
+        limit: q.limit,
+        blocked: q.unlockedInCycle >= q.limit,
+        label: q.label,
+      };
+    }
+  }
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.08),transparent_22%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.08),transparent_24%),linear-gradient(180deg,#f8fafc_0%,#eef2ff_100%)] px-8 py-10 text-slate-950 dark:bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.16),transparent_26%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.12),transparent_24%),linear-gradient(180deg,#07111f_0%,#0b1728_100%)] dark:text-white">
@@ -178,6 +206,7 @@ export default async function RecruiterAssessmentDetailPage({ params }: Props) {
               assessmentId={assessment.id}
               cost={cost}
               currentBalance={wallet?.balance ?? 0}
+              includedPlanQuota={includedPlanQuota}
             />
           )}
         </div>

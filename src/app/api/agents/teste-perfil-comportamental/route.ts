@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import OpenAI from "openai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/auth/session";
+import { checkBehavioralTestCreationAllowed } from "@/lib/auth/behavioral-quota";
 
 export const maxDuration = 60;
 import {
@@ -320,6 +322,28 @@ export async function POST(req: NextRequest) {
     }
 
     if (!session.assessmentId) {
+      if (sessionUser?.id) {
+        const cookieStore = await cookies();
+        const simulatedPlan = cookieStore.get("simulated_plan_code")?.value;
+        const quotaCheck = await checkBehavioralTestCreationAllowed(
+          supabase,
+          sessionUser,
+          "teste-perfil-comportamental",
+          simulatedPlan
+        );
+        if (!quotaCheck.allowed) {
+          return NextResponse.json(
+            {
+              error: quotaCheck.message,
+              reply: quotaCheck.message,
+              code: "BEHAVIORAL_LIMIT_REACHED",
+              quota: quotaCheck.quota,
+            },
+            { status: 403 }
+          );
+        }
+      }
+
       const now = new Date();
       const expiresAt = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString();
 

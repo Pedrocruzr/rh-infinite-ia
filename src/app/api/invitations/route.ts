@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { checkBehavioralTestCreationAllowed } from "@/lib/auth/behavioral-quota";
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,6 +25,26 @@ export async function POST(req: NextRequest) {
     const expiresAt = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
 
     const supabase = createAdminClient();
+
+    const cookieStore = await cookies();
+    const simulatedPlan = cookieStore.get("simulated_plan_code")?.value;
+    const quotaCheck = await checkBehavioralTestCreationAllowed(
+      supabase,
+      user,
+      agentSlug,
+      simulatedPlan
+    );
+
+    if (!quotaCheck.allowed) {
+      return NextResponse.json(
+        {
+          error: quotaCheck.message,
+          code: "BEHAVIORAL_LIMIT_REACHED",
+          quota: quotaCheck.quota,
+        },
+        { status: 403 }
+      );
+    }
 
     const { data, error } = await supabase
       .from("assessment_invitations")

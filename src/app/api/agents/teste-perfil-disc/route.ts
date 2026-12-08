@@ -1,8 +1,10 @@
 export const maxDuration = 60;
 
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/auth/session";
+import { checkBehavioralTestCreationAllowed } from "@/lib/auth/behavioral-quota";
 import {
   generateDiscReport,
   initializeDiscSession,
@@ -23,6 +25,30 @@ export async function POST(req: NextRequest) {
     const sessionUser = await getSessionUser();
     const recruiterId = sessionUser?.id ?? null;
     const body = (await req.json()) as RequestBody;
+    const isNewSession = !body.session;
+
+    if (isNewSession && sessionUser?.id) {
+      const cookieStore = await cookies();
+      const simulatedPlan = cookieStore.get("simulated_plan_code")?.value;
+      const quotaCheck = await checkBehavioralTestCreationAllowed(
+        supabase,
+        sessionUser,
+        "teste-perfil-disc",
+        simulatedPlan
+      );
+      if (!quotaCheck.allowed) {
+        return NextResponse.json(
+          {
+            error: quotaCheck.message,
+            reply: quotaCheck.message,
+            code: "BEHAVIORAL_LIMIT_REACHED",
+            quota: quotaCheck.quota,
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     const session = body.session ?? initializeDiscSession();
     const answer = body.answer ?? "";
     const currentField = body.currentField;

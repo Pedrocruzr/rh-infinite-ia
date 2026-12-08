@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  getBehavioralTestQuota,
+  isBehavioralTestSlug,
+} from "@/lib/auth/behavioral-quota";
 
 type Context = {
   params: Promise<{ id: string }>;
@@ -65,7 +70,58 @@ export async function POST(request: Request, context: Context) {
 
     const cost = agent?.credit_cost ?? 2;
 
-    // 4. Validate credits
+    // 3b. Plano Completo: 10 testes inclusos de cada teste comportamental por ciclo (0 créditos)
+    const cookieStore = await cookies();
+    const simulatedPlan = cookieStore.get("simulated_plan_code")?.value;
+
+    const agentSlugStr = String(assessment.agent_slug || "");
+    if (isBehavioralTestSlug(agentSlugStr)) {
+      const quotaSummary = await getBehavioralTestQuota(supabase, user, simulatedPlan);
+
+      if (quotaSummary.applies && !quotaSummary.isUnlimited) {
+        const testQuota = quotaSummary.tests[agentSlugStr];
+
+        if (testQuota.unlockedInCycle >= testQuota.limit) {
+          return NextResponse.json(
+            {
+              error: `Você atingiu o limite de ${testQuota.limit} testes inclusos de ${testQuota.label} neste ciclo do Plano Completo (${testQuota.unlockedInCycle}/${testQuota.limit}). A cota será renovada na próxima renovação da assinatura.`,
+              code: "BEHAVIORAL_LIMIT_REACHED",
+            },
+            { status: 403 }
+          );
+        }
+
+        const { error: includedUnlockError } = await supabase
+          .from("usage_events")
+          .insert({
+            user_id: user.id,
+            agent_id: agent?.id || null,
+            event_type: "report_unlock",
+            credits_delta: 0,
+            metadata: {
+              assessment_id: assessment.id,
+              agent_slug: assessment.agent_slug,
+              mode: "unlock_report",
+              plan_quota_included: true,
+            },
+          });
+
+        if (includedUnlockError) {
+          return NextResponse.json(
+            { error: `Erro ao desbloquear relatório: ${includedUnlockError.message}` },
+            { status: 500 }
+          );
+        }
+
+        return NextResponse.json({
+          ok: true,
+          includedInPlan: true,
+          remaining: Math.max(0, testQuota.limit - (testQuota.unlockedInCycle + 1)),
+        });
+      }
+    }
+
+    // 4. Validate credits (default flow for non-behavioral tests or other plans)
     const { data: wallet } = await supabase
       .from("credit_wallets")
       .select("balance")
@@ -94,8 +150,8 @@ export async function POST(request: Request, context: Context) {
         metadata: {
           assessment_id: assessment.id,
           agent_slug: assessment.agent_slug,
-          mode: "unlock_report"
-        }
+          mode: "unlock_report",
+        },
       });
 
     if (usageError) {

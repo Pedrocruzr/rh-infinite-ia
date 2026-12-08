@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +22,29 @@ export default function GenerateLinkDialog({ agentSlug = "teste-perfil-comportam
   const [loading, setLoading] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [quotaInfo, setQuotaInfo] = useState<{
+    used: number;
+    remaining: number;
+    limit: number;
+    blocked: boolean;
+    label: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setErrorMsg(null);
+    fetch("/api/account/behavioral-quota", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.ok && data.applies && !data.isUnlimited && data.tests?.[agentSlug]) {
+          setQuotaInfo(data.tests[agentSlug]);
+        } else {
+          setQuotaInfo(null);
+        }
+      })
+      .catch(() => {});
+  }, [open, agentSlug]);
 
   function handleClose() {
     if (loading) return;
@@ -33,8 +56,9 @@ export default function GenerateLinkDialog({ agentSlug = "teste-perfil-comportam
   }
 
   async function handleGenerate() {
-    if (loading) return;
+    if (loading || quotaInfo?.blocked) return;
     setLoading(true);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/invitations", {
         method: "POST",
@@ -44,8 +68,18 @@ export default function GenerateLinkDialog({ agentSlug = "teste-perfil-comportam
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erro ao gerar link.");
       setLink(data.link);
+      if (quotaInfo) {
+        const nextUsed = quotaInfo.used + 1;
+        const nextRemaining = Math.max(0, quotaInfo.limit - nextUsed);
+        setQuotaInfo({
+          ...quotaInfo,
+          used: nextUsed,
+          remaining: nextRemaining,
+          blocked: nextUsed >= quotaInfo.limit,
+        });
+      }
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Erro ao gerar link.");
+      setErrorMsg(err instanceof Error ? err.message : "Erro ao gerar link.");
     } finally {
       setLoading(false);
     }
@@ -124,6 +158,33 @@ export default function GenerateLinkDialog({ agentSlug = "teste-perfil-comportam
                 </select>
               </div>
 
+              {quotaInfo ? (
+                <div
+                  className={`rounded-2xl border px-4 py-3 text-sm leading-6 ${
+                    quotaInfo.blocked
+                      ? "border-rose-300/70 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+                      : "border-sky-200/80 bg-sky-50/70 text-sky-900 dark:border-sky-400/20 dark:bg-sky-500/10 dark:text-sky-200"
+                  }`}
+                >
+                  {quotaInfo.blocked ? (
+                    <>
+                      <strong>Limite atingido ({quotaInfo.used}/{quotaInfo.limit}):</strong> você já utilizou todos os {quotaInfo.limit} testes inclusos de {quotaInfo.label} neste ciclo do Plano Completo. A cota renova na próxima renovação da assinatura.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Cota do Plano Completo:</strong> restam{" "}
+                      <strong>{quotaInfo.remaining} de {quotaInfo.limit}</strong> testes inclusos de {quotaInfo.label} neste ciclo.
+                    </>
+                  )}
+                </div>
+              ) : null}
+
+              {errorMsg ? (
+                <div className="rounded-2xl border border-rose-300/70 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
+                  {errorMsg}
+                </div>
+              ) : null}
+
               <div className="rounded-2xl border border-emerald-100/80 bg-emerald-50/70 px-4 py-3 text-sm leading-6 text-slate-600 dark:border-emerald-400/10 dark:bg-emerald-500/8 dark:text-slate-300">
                 O candidato receberá o questionário completo e, ao finalizar, as respostas serão salvas automaticamente para você em Relatórios Stackers.
               </div>
@@ -177,7 +238,7 @@ export default function GenerateLinkDialog({ agentSlug = "teste-perfil-comportam
             <button
               type="button"
               onClick={handleGenerate}
-              disabled={loading}
+              disabled={loading || Boolean(quotaInfo?.blocked)}
               className="inline-flex min-w-40 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200/50 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
