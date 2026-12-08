@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ShieldCheck } from "lucide-react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { createClient } from "@/lib/supabase/client";
 
@@ -178,7 +180,17 @@ export function UserAccountMenu({
             </div>
           </div>
 
-          <div className="border-t border-neutral-200 px-5 py-4 dark:border-[#1d2b3d] dark:bg-[#0a1320]">
+          <div className="space-y-2 border-t border-neutral-200 px-5 py-4 dark:border-[#1d2b3d] dark:bg-[#0a1320]">
+            {isAdmin ? (
+              <Link
+                href="/app/admin/acessos"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5 text-sm font-semibold text-sky-700 transition hover:bg-sky-500/20 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-200"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Admin Acessos
+              </Link>
+            ) : null}
             <SignOutButton />
           </div>
         </div>
