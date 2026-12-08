@@ -4,8 +4,31 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ClarityScript } from "@/components/clarity-script";
 
 export const metadata: Metadata = {
-  title: "Stacker",
-  description: "System Stacker",
+  metadataBase: new URL("https://app.stackercompany.com.br"),
+  title: "Stacker RH",
+  description: "Inteligência Organizacional & Gestão Estratégica",
+  openGraph: {
+    title: "Stacker RH",
+    description: "Inteligência Organizacional & Gestão Estratégica",
+    url: "https://app.stackercompany.com.br",
+    siteName: "Stacker RH",
+    locale: "pt_BR",
+    type: "website",
+    images: [
+      {
+        url: "/brand/og-icon-small.png",
+        width: 200,
+        height: 200,
+        alt: "Stacker RH",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "Stacker RH",
+    description: "Inteligência Organizacional & Gestão Estratégica",
+    images: ["/brand/og-icon-small.png"],
+  },
 };
 
 export default function RootLayout({

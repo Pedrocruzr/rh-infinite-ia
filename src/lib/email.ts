@@ -8,64 +8,115 @@ type SendEmailInput = {
   html: string;
 };
 
+async function sendViaResend({
+  resendApiKey,
+  fromEmail,
+  to,
+  subject,
+  html,
+}: {
+  resendApiKey: string;
+  fromEmail: string;
+  to: string;
+  subject: string;
+  html: string;
+}) {
+  console.log(`[Email] Enviando e-mail para ${to} via Resend...`);
+  const resend = new Resend(resendApiKey);
+  const { data, error } = await resend.emails.send({
+    from: fromEmail,
+    to,
+    subject,
+    html,
+  });
+
+  if (error) {
+    throw new Error(error.message || "Erro no envio via Resend.");
+  }
+
+  return data;
+}
+
 export async function sendEmail({ to, from, subject, html }: SendEmailInput) {
-  const smtpHost = process.env.SMTP_HOST;
-  const smtpPort = Number(process.env.SMTP_PORT || "465");
-  const smtpUser = process.env.SMTP_USER;
-  const smtpPass = process.env.SMTP_PASS;
-  
-  const fromEmail = from || process.env.RESEND_FROM_EMAIL || "suporte@stackercompany.com.br";
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpPort = Number((process.env.SMTP_PORT || "465").trim());
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+
+  const fromEmail = (
+    from ||
+    process.env.RESEND_FROM_EMAIL ||
+    "suporte@stackercompany.com.br"
+  ).trim();
+
+  let smtpError: unknown = null;
 
   if (smtpHost && smtpUser && smtpPass) {
-    // Send via SMTP (UOL Host / Titan Mail / Hostgator)
-    console.log(`[Email] Enviando e-mail para ${to} via SMTP (${smtpHost})...`);
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpPort === 465, // true for 465, false for 587
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-      tls: {
-        rejectUnauthorized: false,
-      },
-    });
+    try {
+      console.log(`[Email] Enviando e-mail para ${to} via SMTP (${smtpHost}:${smtpPort})...`);
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+        tls: {
+          rejectUnauthorized: false,
+        },
+      });
 
-    return transporter.sendMail({
-      from: fromEmail,
-      to,
-      subject,
-      html,
-    });
-  } else {
-    // Fallback to Resend
-    const resendApiKey = process.env.RESEND_API_KEY;
-    if (!resendApiKey) {
-      throw new Error("Nenhuma configuração de envio de e-mail encontrada (SMTP ou Resend).");
+      return await transporter.sendMail({
+        from: fromEmail,
+        to,
+        subject,
+        html,
+      });
+    } catch (err) {
+      smtpError = err;
+      console.warn(
+        `[Email] Falha no envio via SMTP (${smtpHost}):`,
+        err instanceof Error ? err.message : err
+      );
+
+      if (resendApiKey) {
+        console.log("[Email] Acionando fallback automático via Resend...");
+        return await sendViaResend({
+          resendApiKey,
+          fromEmail,
+          to,
+          subject,
+          html,
+        });
+      }
+
+      throw err;
     }
-    
-    console.log(`[Email] Enviando e-mail para ${to} via Resend...`);
-    const resend = new Resend(resendApiKey);
-    const { data, error } = await resend.emails.send({
-      from: fromEmail,
-      to,
-      subject,
-      html,
-    });
-
-    if (error) {
-      throw new Error(error.message || "Erro no envio via Resend.");
-    }
-
-    return data;
   }
+
+  if (resendApiKey) {
+    return await sendViaResend({
+      resendApiKey,
+      fromEmail,
+      to,
+      subject,
+      html,
+    });
+  }
+
+  if (smtpError) {
+    throw smtpError;
+  }
+
+  throw new Error("Nenhuma configuração de envio de e-mail encontrada (SMTP ou Resend).");
 }
 
 export async function sendRenewalExpiredEmail({ to, name }: { to: string; name?: string }) {
   const customerName = name || "Cliente";
   const renewalUrl = "https://www.asaas.com/c/ez5sb4gd3enwnyo2";
-  const fromEmail = process.env.RESEND_FROM_EMAIL || "suporte@stackercompany.com.br";
+  const fromEmail = (process.env.RESEND_FROM_EMAIL || "suporte@stackercompany.com.br").trim();
 
   const subject = "Seu período de acesso ao Stacker Recrutamento expirou ⏳ Renove por 6 meses por apenas R$ 197";
   const html = `
