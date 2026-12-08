@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   Coins,
@@ -13,6 +14,7 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  Trash2,
   Unlock,
   UserPlus,
   Users,
@@ -136,6 +138,12 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
   const [editModalUser, setEditModalUser] = useState<AdminUserRow | null>(null);
   const [editPlanCode, setEditPlanCode] = useState<string>("start");
   const [editDurationDays, setEditDurationDays] = useState<number>(30);
+
+  // Active Admin Tab
+  const [activeTab, setActiveTab] = useState<"manage" | "delete">("manage");
+  const [deleteSearch, setDeleteSearch] = useState("");
+  const [deleteModalUser, setDeleteModalUser] = useState<AdminUserRow | null>(null);
+  const [deleteSuccessMessage, setDeleteSuccessMessage] = useState<string | null>(null);
 
   const [passwordBanner, setPasswordBanner] = useState<{
     email: string;
@@ -364,6 +372,50 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
     }
   }
 
+  async function handleDeleteUserConfirm() {
+    if (!deleteModalUser || busyUserId) return;
+    setBusyUserId(deleteModalUser.id);
+    setErrorMessage(null);
+    setDeleteSuccessMessage(null);
+
+    try {
+      const res = await fetch("/api/admin/access", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: deleteModalUser.id,
+          email: deleteModalUser.email,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.error || "Erro ao excluir acesso.");
+      }
+      setDeleteSuccessMessage(
+        data.message || `Acesso de ${deleteModalUser.email} excluído com sucesso.`
+      );
+      setDeleteModalUser(null);
+      await fetchData(true);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Erro ao excluir acesso.");
+    } finally {
+      setBusyUserId(null);
+    }
+  }
+
+  const deletableUsers = useMemo(() => {
+    const q = deleteSearch.trim().toLowerCase();
+    return users.filter((u) => {
+      if (u.isAdmin) return false;
+      if (!q) return true;
+      return (
+        u.email.toLowerCase().includes(q) ||
+        u.fullName.toLowerCase().includes(q) ||
+        u.companyName.toLowerCase().includes(q)
+      );
+    });
+  }, [users, deleteSearch]);
+
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
     return users.filter((u) => {
@@ -471,8 +523,169 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
               </p>
             </div>
           </div>
+          {/* Tabs: Gerenciar Acessos | Excluir Acesso */}
+          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-5 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveTab("manage")}
+              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                activeTab === "manage"
+                  ? "bg-sky-600 text-white shadow-md shadow-sky-600/20"
+                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-[#0a1524] dark:text-slate-300 dark:hover:bg-[#13253c]"
+              }`}
+            >
+              <UserPlus className="h-4 w-4" />
+              Liberar &amp; Gerenciar Acessos
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("delete");
+                setDeleteSuccessMessage(null);
+              }}
+              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                activeTab === "delete"
+                  ? "bg-rose-600 text-white shadow-md shadow-rose-600/20"
+                  : "border border-rose-200 bg-rose-50/60 text-rose-700 hover:bg-rose-100/70 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+              }`}
+            >
+              <Trash2 className="h-4 w-4" />
+              Excluir Acesso
+            </button>
+          </div>
         </section>
 
+        {activeTab === "delete" ? (
+          <section className="overflow-hidden rounded-[2rem] border border-rose-200/80 bg-white/95 shadow-[0_18px_50px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-rose-500/20 dark:bg-[#102033]/80">
+            <div className="border-b border-rose-200/70 bg-rose-50/70 p-6 dark:border-rose-500/20 dark:bg-rose-500/10 sm:p-8">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-white shadow-sm">
+                  <Trash2 className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold text-rose-950 dark:text-rose-100">
+                    Excluir Acesso Permanentemente
+                  </h2>
+                  <p className="mt-1 text-sm leading-6 text-rose-800/90 dark:text-rose-200/85">
+                    Esta ação remove definitivamente o usuário do login, assinatura, créditos e dados vinculados. Se quiser apenas pausar o acesso sem apagar o histórico, use o botão <strong>Bloquear</strong> na aba <em>Liberar &amp; Gerenciar Acessos</em>.
+                  </p>
+                </div>
+              </div>
+
+              {errorMessage ? (
+                <div className="mt-4 flex items-center justify-between rounded-2xl border border-rose-300 bg-white px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-[#0b1728] dark:text-rose-200">
+                  <span>{errorMessage}</span>
+                  <button type="button" onClick={() => setErrorMessage(null)}>
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : null}
+
+              {deleteSuccessMessage ? (
+                <div className="mt-4 flex items-center justify-between rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200">
+                  <span>{deleteSuccessMessage}</span>
+                  <button type="button" onClick={() => setDeleteSuccessMessage(null)}>
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-3 border-b border-slate-200/80 p-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative flex-1 max-w-md">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={deleteSearch}
+                  onChange={(e) => setDeleteSearch(e.target.value)}
+                  placeholder="Buscar e-mail ou nome para excluir..."
+                  className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-rose-500 dark:border-white/15 dark:bg-[#0a1524] dark:text-white dark:placeholder:text-slate-500"
+                />
+              </div>
+
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {deletableUsers.length} {deletableUsers.length === 1 ? "conta disponível" : "contas disponíveis"} para exclusão
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-[#0a1524]/70 dark:text-slate-400">
+                    <th className="px-5 py-3.5">Usuário / E-mail</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-4 py-3.5">Plano</th>
+                    <th className="px-4 py-3.5">Créditos</th>
+                    <th className="px-5 py-3.5 text-right">Excluir</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70 dark:divide-white/8">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={5} className="px-5 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                        Carregando contas...
+                      </td>
+                    </tr>
+                  ) : deletableUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-5 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                        Nenhuma conta encontrada para exclusão.
+                      </td>
+                    </tr>
+                  ) : (
+                    deletableUsers.map((row) => (
+                      <tr
+                        key={row.id}
+                        className="transition hover:bg-rose-50/40 dark:hover:bg-rose-500/[0.04]"
+                      >
+                        <td className="px-5 py-4">
+                          <div className="flex flex-col">
+                            <span className="font-semibold text-slate-900 dark:text-white">
+                              {row.fullName}
+                            </span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                              {row.email}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-4">
+                          {row.isActive ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                              Ativo
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                              Inativo
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-4 text-xs font-medium text-slate-700 dark:text-slate-200">
+                          {row.planName}
+                        </td>
+                        <td className="px-4 py-4 text-xs font-bold text-slate-800 dark:text-slate-100">
+                          {new Intl.NumberFormat("pt-BR").format(row.credits)}
+                        </td>
+                        <td className="px-5 py-4 text-right">
+                          <button
+                            type="button"
+                            disabled={busyUserId === row.id}
+                            onClick={() => setDeleteModalUser(row)}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500 disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Excluir Acesso
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : (
+          <>
         {/* Form: Liberar acesso */}
         <section className="rounded-[2rem] border border-slate-200/80 bg-white/90 p-6 shadow-[0_18px_50px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/10 dark:bg-[#102033]/75 sm:p-8">
           <div className="flex items-center gap-3">
@@ -947,7 +1160,76 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
             </table>
           </div>
         </section>
+          </>
+        )}
       </div>
+
+      {/* Modal: Confirmar Exclusão Permanente */}
+      {deleteModalUser ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-rose-300/70 bg-white p-6 shadow-2xl dark:border-rose-500/30 dark:bg-[#0d1b2d]">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-slate-950 dark:text-white">
+                    Confirmar exclusão
+                  </h3>
+                  <p className="text-xs text-rose-600 dark:text-rose-400">
+                    Esta ação não pode ser desfeita.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteModalUser(null)}
+                className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-white/10 dark:bg-[#07111f]">
+              <p className="font-semibold text-slate-900 dark:text-white">
+                {deleteModalUser.fullName}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {deleteModalUser.email}
+              </p>
+              <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+                Plano atual: <strong>{deleteModalUser.planName}</strong> • Créditos:{" "}
+                <strong>{deleteModalUser.credits}</strong>
+              </p>
+            </div>
+
+            <p className="mt-4 text-xs leading-5 text-slate-600 dark:text-slate-300">
+              Ao confirmar, o login, assinatura, saldo de créditos e registros dessa conta serão removidos permanentemente da plataforma.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={busyUserId === deleteModalUser.id}
+                onClick={() => setDeleteModalUser(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-white/12 dark:text-slate-300 dark:hover:bg-white/5"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={busyUserId === deleteModalUser.id}
+                onClick={() => void handleDeleteUserConfirm()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-500 disabled:opacity-50"
+              >
+                <Trash2 className="h-4 w-4" />
+                {busyUserId === deleteModalUser.id ? "Excluindo..." : "Confirmar Exclusão"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Modal: Adicionar Créditos */}
       {creditsModalUser ? (

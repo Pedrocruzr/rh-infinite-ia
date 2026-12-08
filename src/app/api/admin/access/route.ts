@@ -633,3 +633,92 @@ export async function PATCH(request: Request) {
     );
   }
 }
+
+export async function DELETE(request: Request) {
+  try {
+    const auth = await requireSuperAdmin();
+    if (!auth.ok) return auth.response;
+
+    const body = await request.json().catch(() => ({}));
+    let targetUserId = String(body?.userId || "").trim();
+    const targetEmailInput = String(body?.email || "").trim().toLowerCase();
+
+    if (!targetUserId && !targetEmailInput) {
+      return NextResponse.json(
+        { ok: false, error: "Informe o userId ou e-mail da conta a excluir." },
+        { status: 400 }
+      );
+    }
+
+    const supabase = createAdminClient();
+    const allUsers = await listAllAuthUsers(supabase);
+
+    const targetUser = targetUserId
+      ? allUsers.find((u: any) => u.id === targetUserId)
+      : allUsers.find((u: any) => String(u.email || "").toLowerCase() === targetEmailInput);
+
+    if (!targetUser) {
+      return NextResponse.json(
+        { ok: false, error: "Usuário não encontrado." },
+        { status: 404 }
+      );
+    }
+
+    targetUserId = targetUser.id;
+    const targetEmail = String(targetUser.email || "").toLowerCase();
+
+    if (targetEmail === SUPER_ADMIN_EMAIL) {
+      return NextResponse.json(
+        { ok: false, error: "Não é permitido excluir a conta principal de administrador." },
+        { status: 400 }
+      );
+    }
+
+    // Clean up dependent user records across tables before removing from Supabase Auth
+    const cleanupSteps: Array<PromiseLike<any>> = [
+      supabase.from("usage_events").delete().eq("user_id", targetUserId),
+      supabase.from("agent_runs").delete().eq("user_id", targetUserId),
+      supabase.from("credit_transactions").delete().eq("user_id", targetUserId),
+      supabase.from("credit_grants").delete().eq("user_id", targetUserId),
+      supabase.from("credit_wallets").delete().eq("user_id", targetUserId),
+      supabase.from("assessment_invitations").delete().eq("recruiter_id", targetUserId),
+      supabase.from("profile_assessments").delete().eq("recruiter_id", targetUserId),
+      supabase.from("job_openings").delete().eq("user_id", targetUserId),
+      supabase.from("turnover_records").delete().eq("user_id", targetUserId),
+      supabase.from("support_tickets").delete().eq("user_id", targetUserId),
+      supabase.from("subscriptions").delete().eq("user_id", targetUserId),
+      supabase.from("profiles").delete().eq("id", targetUserId),
+    ];
+
+    for (const step of cleanupSteps) {
+      const res = await step;
+      if (res?.error) {
+        console.warn("[ADMIN_DELETE_CLEANUP_WARN]", res.error.message);
+      }
+    }
+
+    const { error: deleteAuthErr } = await supabase.auth.admin.deleteUser(targetUserId);
+    if (deleteAuthErr) {
+      return NextResponse.json(
+        { ok: false, error: `Erro ao excluir usuário no Auth: ${deleteAuthErr.message}` },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      ok: true,
+      deletedUserId: targetUserId,
+      deletedEmail: targetEmail,
+      message: `Acesso e conta de ${targetEmail} excluídos permanentemente.`,
+    });
+  } catch (error) {
+    console.error("ADMIN_ACCESS_DELETE_ERROR:", error);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: error instanceof Error ? error.message : "Erro ao excluir acesso.",
+      },
+      { status: 500 }
+    );
+  }
+}
