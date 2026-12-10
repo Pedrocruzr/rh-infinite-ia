@@ -1,3 +1,5 @@
+import { parseBrazilianNumber } from "@/lib/agents/number-parser";
+
 export type AnalistaCustoContratacaoField =
   | "periodo"
   | "setor"
@@ -57,18 +59,7 @@ function normalize(text: unknown) {
 }
 
 function parseNumber(input: string) {
-  const cleaned = input
-    .toLowerCase()
-    .replace(/r\$/g, "")
-    .replace(/horas?/g, "")
-    .replace(/%/g, "")
-    .replace(/\./g, "")
-    .replace(",", ".")
-    .trim();
-
-  const matches = cleaned.match(/-?\d+(\.\d+)?/g);
-  if (!matches || matches.length === 0) return null;
-  return Number(matches[matches.length - 1]);
+  return parseBrazilianNumber(input);
 }
 
 function nextField(current: AnalistaCustoContratacaoField): AnalistaCustoContratacaoField | null {

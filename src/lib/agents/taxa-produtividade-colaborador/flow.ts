@@ -1,3 +1,5 @@
+import { parseBrazilianNumber } from "@/lib/agents/number-parser";
+
 export type ProdutividadeColaboradorField =
   | "nomeColaborador"
   | "cargo"
@@ -55,17 +57,7 @@ function titleCase(text: string) {
 }
 
 function parseNumber(input: string) {
-  const cleaned = input
-    .toLowerCase()
-    .replace(/r\$/g, "")
-    .replace(/horas?/g, "")
-    .replace(/\./g, "")
-    .replace(",", ".")
-    .trim();
-
-  const match = cleaned.match(/-?\d+(\.\d+)?/);
-  if (!match) return null;
-  return Number(match[0]);
+  return parseBrazilianNumber(input);
 }
 
 function inferUnit(indicador: string) {
