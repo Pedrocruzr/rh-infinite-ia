@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Activity,
   AlertTriangle,
+  Bot,
   Check,
   CheckCircle2,
+  Clock,
   Coins,
   Copy,
   KeyRound,
   Lock,
+  LogIn,
   Mail,
   Plus,
   RefreshCw,
@@ -21,6 +25,12 @@ import {
   X,
 } from "lucide-react";
 
+type AgentUsageItem = {
+  slug: string;
+  name: string;
+  count: number;
+};
+
 type AdminUserRow = {
   id: string;
   email: string;
@@ -29,7 +39,11 @@ type AdminUserRow = {
   emailConfirmed: boolean;
   createdAt: string | null;
   lastSignInAt: string | null;
+  lastActivityAt: string | null;
+  hasLoggedIn: boolean;
+  usageStage: "usando" | "logou" | "nao_logou";
   isAdmin: boolean;
+  isInternalAdmin: boolean;
   subscriptionId: string | null;
   subscriptionStatus: string;
   isActive: boolean;
@@ -37,6 +51,30 @@ type AdminUserRow = {
   planName: string;
   currentPeriodEnd: string | null;
   credits: number;
+  creditsRemaining: number;
+  creditsUsed: number;
+  creditsTotal: number;
+  assessmentsGenerated: number;
+  assessmentsPending: number;
+  agentRunsCount: number;
+  invitationsCount: number;
+  unlocksCount: number;
+  totalUsageCount: number;
+  agentsUsed: AgentUsageItem[];
+};
+
+type ActivityItem = {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  isInternalAdmin: boolean;
+  type: "assessment" | "unlock" | "agent_run" | "invite";
+  label: string;
+  agentName: string;
+  detail: string;
+  creditsDelta: number;
+  createdAt: string;
 };
 
 type PlanOption = {
@@ -51,6 +89,13 @@ type Stats = {
   activeUsers: number;
   inactiveUsers: number;
   totalCredits: number;
+  clientTotal?: number;
+  clientLoggedIn?: number;
+  clientNeverLoggedIn?: number;
+  clientActivelyUsing?: number;
+  clientCreditsUsed?: number;
+  clientCreditsRemaining?: number;
+  clientAssessmentsGenerated?: number;
 };
 
 type GrantResult = {
@@ -140,7 +185,12 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
   const [editDurationDays, setEditDurationDays] = useState<number>(30);
 
   // Active Admin Tab
-  const [activeTab, setActiveTab] = useState<"manage" | "delete">("manage");
+  const [activeTab, setActiveTab] = useState<"manage" | "usage" | "delete">("manage");
+  const [recentActivity, setRecentActivity] = useState<ActivityItem[]>([]);
+  const [usageSearch, setUsageSearch] = useState("");
+  const [usageStageFilter, setUsageStageFilter] = useState<"all" | "usando" | "logou" | "nao_logou">("all");
+  const [hideInternalAdmins, setHideInternalAdmins] = useState(true);
+
   const [deleteSearch, setDeleteSearch] = useState("");
   const [deleteModalUser, setDeleteModalUser] = useState<AdminUserRow | null>(null);
   const [deleteSuccessMessage, setDeleteSuccessMessage] = useState<string | null>(null);
@@ -165,6 +215,7 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
 
       setUsers(data.users ?? []);
       setPlans(data.plans ?? []);
+      setRecentActivity(data.recentActivity ?? []);
       setStats(
         data.stats ?? {
           totalUsers: 0,
@@ -403,6 +454,37 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
     }
   }
 
+  const monitoredUsers = useMemo(() => {
+    const q = usageSearch.trim().toLowerCase();
+    return users
+      .filter((u) => {
+        if (hideInternalAdmins && u.isInternalAdmin) return false;
+        if (usageStageFilter !== "all" && u.usageStage !== usageStageFilter) return false;
+        if (!q) return true;
+        return (
+          u.email.toLowerCase().includes(q) ||
+          u.fullName.toLowerCase().includes(q) ||
+          u.companyName.toLowerCase().includes(q) ||
+          u.planName.toLowerCase().includes(q) ||
+          (u.agentsUsed ?? []).some((ag) => ag.name.toLowerCase().includes(q))
+        );
+      })
+      .sort((a, b) => {
+        // Order: using -> logged in -> never logged in, then most recent activity
+        const rank = { usando: 3, logou: 2, nao_logou: 1 } as const;
+        if (rank[b.usageStage] !== rank[a.usageStage]) {
+          return rank[b.usageStage] - rank[a.usageStage];
+        }
+        const actA = a.lastActivityAt ? new Date(a.lastActivityAt).getTime() : 0;
+        const actB = b.lastActivityAt ? new Date(b.lastActivityAt).getTime() : 0;
+        return actB - actA;
+      });
+  }, [users, usageSearch, usageStageFilter, hideInternalAdmins]);
+
+  const visibleActivity = useMemo(() => {
+    return recentActivity.filter((item) => !(hideInternalAdmins && item.isInternalAdmin));
+  }, [recentActivity, hideInternalAdmins]);
+
   const deletableUsers = useMemo(() => {
     const q = deleteSearch.trim().toLowerCase();
     return users.filter((u) => {
@@ -523,7 +605,7 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
               </p>
             </div>
           </div>
-          {/* Tabs: Gerenciar Acessos | Excluir Acesso */}
+          {/* Tabs: Gerenciar Acessos | Monitoramento & Uso | Excluir Acesso */}
           <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-5 dark:border-white/10">
             <button
               type="button"
@@ -536,6 +618,30 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
             >
               <UserPlus className="h-4 w-4" />
               Liberar &amp; Gerenciar Acessos
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("usage")}
+              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                activeTab === "usage"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
+                  : "border border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100/80 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+              }`}
+            >
+              <Activity className="h-4 w-4" />
+              Monitoramento &amp; Uso
+              {(stats.clientActivelyUsing ?? 0) > 0 ? (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    activeTab === "usage"
+                      ? "bg-white/20 text-white"
+                      : "bg-emerald-600 text-white"
+                  }`}
+                >
+                  {stats.clientActivelyUsing} usando
+                </span>
+              ) : null}
             </button>
 
             <button
@@ -556,7 +662,366 @@ export function AdminAccessClient({ adminEmail }: { adminEmail: string }) {
           </div>
         </section>
 
-        {activeTab === "delete" ? (
+        {activeTab === "usage" ? (
+          <div className="flex flex-col gap-6">
+            {/* Client Adoption KPIs */}
+            <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-[1.75rem] border border-emerald-200/80 bg-white/90 p-5 shadow-sm dark:border-emerald-500/20 dark:bg-[#102033]/80">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                  <span>Já Logaram</span>
+                  <LogIn className="h-4 w-4 text-emerald-500" />
+                </div>
+                <p className="mt-2.5 text-3xl font-bold text-slate-950 dark:text-white">
+                  {stats.clientLoggedIn ?? 0}
+                  <span className="ml-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
+                    / {stats.clientTotal ?? 0} clientes
+                  </span>
+                </p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {(stats.clientTotal ?? 0) > 0
+                    ? `${Math.round(((stats.clientLoggedIn ?? 0) / (stats.clientTotal ?? 1)) * 100)}% conseguiram entrar na plataforma`
+                    : "Nenhum cliente cadastrado ainda"}
+                </p>
+              </div>
+
+              <div className="rounded-[1.75rem] border border-sky-200/80 bg-white/90 p-5 shadow-sm dark:border-sky-500/20 dark:bg-[#102033]/80">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                  <span>Usando os Agentes</span>
+                  <Bot className="h-4 w-4 text-sky-500" />
+                </div>
+                <p className="mt-2.5 text-3xl font-bold text-slate-950 dark:text-white">
+                  {stats.clientActivelyUsing ?? 0}
+                </p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {stats.clientAssessmentsGenerated ?? 0} relatórios concluídos por clientes
+                </p>
+              </div>
+
+              <div className="rounded-[1.75rem] border border-amber-200/80 bg-white/90 p-5 shadow-sm dark:border-amber-500/20 dark:bg-[#102033]/80">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                  <span>Nunca Logaram</span>
+                  <Clock className="h-4 w-4 text-amber-500" />
+                </div>
+                <p className="mt-2.5 text-3xl font-bold text-slate-950 dark:text-white">
+                  {stats.clientNeverLoggedIn ?? 0}
+                </p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Contas liberadas aguardando 1º acesso
+                </p>
+              </div>
+
+              <div className="rounded-[1.75rem] border border-violet-200/80 bg-white/90 p-5 shadow-sm dark:border-violet-500/20 dark:bg-[#102033]/80">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                  <span>Créditos (Clientes)</span>
+                  <Coins className="h-4 w-4 text-violet-500" />
+                </div>
+                <p className="mt-2.5 text-3xl font-bold text-slate-950 dark:text-white">
+                  {new Intl.NumberFormat("pt-BR").format(stats.clientCreditsUsed ?? 0)}
+                  <span className="ml-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
+                    usados
+                  </span>
+                </p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {new Intl.NumberFormat("pt-BR").format(stats.clientCreditsRemaining ?? 0)} créditos ainda disponíveis
+                </p>
+              </div>
+            </section>
+
+            {/* Detailed Monitoring Table */}
+            <section className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white/95 shadow-[0_18px_50px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/10 dark:bg-[#102033]/80">
+              <div className="flex flex-col gap-3 border-b border-slate-200/80 p-5 dark:border-white/10 lg:flex-row lg:items-center lg:justify-between">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={usageSearch}
+                    onChange={(e) => setUsageSearch(e.target.value)}
+                    placeholder="Buscar cliente, e-mail ou agente usado..."
+                    className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-emerald-500 dark:border-white/15 dark:bg-[#0a1524] dark:text-white dark:placeholder:text-slate-500"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-xs font-semibold dark:border-white/10 dark:bg-[#0a1524]">
+                    {(
+                      [
+                        { key: "all", label: "Todos" },
+                        { key: "usando", label: "Usando" },
+                        { key: "logou", label: "Só logou" },
+                        { key: "nao_logou", label: "Nunca logou" },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setUsageStageFilter(tab.key)}
+                        className={`rounded-lg px-3 py-1.5 transition ${
+                          usageStageFilter === tab.key
+                            ? "bg-white text-slate-950 shadow-sm dark:bg-emerald-600 dark:text-white"
+                            : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 dark:border-white/10 dark:bg-[#0a1524] dark:text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={hideInternalAdmins}
+                      onChange={(e) => setHideInternalAdmins(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600"
+                    />
+                    Ocultar contas Admin
+                  </label>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-[#0a1524]/70 dark:text-slate-400">
+                      <th className="px-5 py-3.5">Cliente / Plano</th>
+                      <th className="px-4 py-3.5">Engajamento</th>
+                      <th className="px-4 py-3.5">Último Login / Atividade</th>
+                      <th className="px-4 py-3.5">Créditos (Usados / Faltando)</th>
+                      <th className="px-4 py-3.5">Agentes &amp; Testes Usados</th>
+                      <th className="px-5 py-3.5 text-right">Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-white/8">
+                    {loading ? (
+                      <tr>
+                        <td colSpan={6} className="px-5 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                          Carregando monitoramento de uso...
+                        </td>
+                      </tr>
+                    ) : monitoredUsers.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-5 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                          Nenhum usuário encontrado com os filtros selecionados.
+                        </td>
+                      </tr>
+                    ) : (
+                      monitoredUsers.map((row) => {
+                        const totalCreditsBase = Math.max(row.creditsTotal || 0, row.creditsUsed + row.creditsRemaining);
+                        const usedPct =
+                          totalCreditsBase > 0
+                            ? Math.min(100, Math.round((row.creditsUsed / totalCreditsBase) * 100))
+                            : 0;
+                        const lowCredits = row.creditsRemaining <= 2 && totalCreditsBase > 0;
+
+                        return (
+                          <tr
+                            key={row.id}
+                            className="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]"
+                          >
+                            <td className="px-5 py-4">
+                              <div className="flex flex-col">
+                                <span className="font-semibold text-slate-900 dark:text-white">
+                                  {row.fullName}
+                                </span>
+                                <span className="text-xs text-slate-500 dark:text-slate-400">
+                                  {row.email}
+                                </span>
+                                <span className="mt-1 inline-flex w-fit rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-white/8 dark:text-slate-300">
+                                  {row.planName}
+                                </span>
+                              </div>
+                            </td>
+
+                            <td className="px-4 py-4">
+                              {row.usageStage === "usando" ? (
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                                  Usando agentes
+                                </span>
+                              ) : row.usageStage === "logou" ? (
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:text-sky-300">
+                                  <span className="h-2 w-2 rounded-full bg-sky-500" />
+                                  Já logou (sem uso)
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                                  Nunca logou
+                                </span>
+                              )}
+                            </td>
+
+                            <td className="px-4 py-4 text-xs">
+                              <div className="flex flex-col gap-0.5">
+                                <span className="font-medium text-slate-700 dark:text-slate-200">
+                                  Login: {formatDateTimeBr(row.lastSignInAt)}
+                                </span>
+                                {row.lastActivityAt && row.lastActivityAt !== row.lastSignInAt ? (
+                                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                                    Último uso: {formatDateTimeBr(row.lastActivityAt)}
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                                    Criado em {formatDateBr(row.createdAt)}
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+
+                            <td className="px-4 py-4">
+                              <div className="min-w-[180px] space-y-1.5">
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                                    Usados: <strong>{row.creditsUsed}</strong>
+                                  </span>
+                                  <span
+                                    className={`font-bold ${
+                                      lowCredits
+                                        ? "text-rose-600 dark:text-rose-400"
+                                        : "text-emerald-700 dark:text-emerald-300"
+                                    }`}
+                                  >
+                                    Faltam: {row.creditsRemaining}
+                                  </span>
+                                </div>
+                                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+                                  <div
+                                    className={`h-full rounded-full transition-all ${
+                                      usedPct >= 85
+                                        ? "bg-rose-500"
+                                        : usedPct >= 50
+                                          ? "bg-amber-500"
+                                          : "bg-emerald-500"
+                                    }`}
+                                    style={{ width: `${usedPct}%` }}
+                                  />
+                                </div>
+                                <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                                  Total liberado: {totalCreditsBase} créditos ({usedPct}% usado)
+                                </p>
+                              </div>
+                            </td>
+
+                            <td className="px-4 py-4">
+                              <div className="flex flex-col gap-1.5">
+                                {(row.agentsUsed ?? []).length > 0 ? (
+                                  <div className="flex flex-wrap gap-1">
+                                    {row.agentsUsed.slice(0, 4).map((ag) => (
+                                      <span
+                                        key={ag.slug}
+                                        className="inline-flex items-center gap-1 rounded-lg border border-sky-500/20 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:text-sky-200"
+                                      >
+                                        {ag.name} ({ag.count})
+                                      </span>
+                                    ))}
+                                    {row.agentsUsed.length > 4 ? (
+                                      <span className="text-[11px] text-slate-400">
+                                        +{row.agentsUsed.length - 4}
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-slate-400 dark:text-slate-500">
+                                    Nenhum agente usado ainda
+                                  </span>
+                                )}
+                                {(row.assessmentsGenerated > 0 ||
+                                  row.assessmentsPending > 0 ||
+                                  row.invitationsCount > 0) && (
+                                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                    {row.assessmentsGenerated} relatório(s) pronto(s)
+                                    {row.assessmentsPending > 0
+                                      ? ` • ${row.assessmentsPending} em andamento`
+                                      : ""}
+                                    {row.invitationsCount > 0
+                                      ? ` • ${row.invitationsCount} link(s) enviado(s)`
+                                      : ""}
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+
+                            <td className="px-5 py-4 text-right">
+                              <button
+                                type="button"
+                                disabled={busyUserId === row.id}
+                                onClick={() => {
+                                  setExtraCredits(10);
+                                  setExtraCreditsDays(30);
+                                  setCreditsModalUser(row);
+                                }}
+                                className="inline-flex items-center gap-1 rounded-xl border border-sky-500/25 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-500/20 disabled:opacity-50 dark:text-sky-300"
+                              >
+                                + Créditos
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* Recent Activity Timeline */}
+            <section className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white/95 shadow-[0_18px_50px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/10 dark:bg-[#102033]/80">
+              <div className="border-b border-slate-200/80 px-6 py-4 dark:border-white/10">
+                <h3 className="text-base font-semibold text-slate-950 dark:text-white">
+                  Atividade Recente nos Agentes
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Últimos testes iniciados, relatórios concluídos, desbloqueios e créditos consumidos em ordem cronológica.
+                </p>
+              </div>
+
+              <div className="divide-y divide-slate-200/70 dark:divide-white/8">
+                {visibleActivity.length === 0 ? (
+                  <p className="px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                    Nenhuma atividade registrada ainda para o filtro selecionado.
+                  </p>
+                ) : (
+                  visibleActivity.slice(0, 20).map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-2 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex flex-col">
+                        <div className="flex flex-wrap items-center gap-2 text-sm">
+                          <span className="font-semibold text-slate-900 dark:text-white">
+                            {item.userName}
+                          </span>
+                          <span className="text-xs text-slate-400">({item.userEmail})</span>
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-200">
+                            {item.label}
+                          </span>
+                          <span className="font-medium text-sky-700 dark:text-sky-300">
+                            {item.agentName}
+                          </span>
+                        </div>
+                        {item.detail ? (
+                          <span className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                            {item.detail}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="flex items-center gap-3 text-xs">
+                        {item.creditsDelta < 0 ? (
+                          <span className="rounded-lg bg-rose-500/10 px-2 py-1 font-bold text-rose-700 dark:text-rose-300">
+                            {item.creditsDelta} créditos
+                          </span>
+                        ) : null}
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {formatDateTimeBr(item.createdAt)}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
+          </div>
+        ) : activeTab === "delete" ? (
           <section className="overflow-hidden rounded-[2rem] border border-rose-200/80 bg-white/95 shadow-[0_18px_50px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-rose-500/20 dark:bg-[#102033]/80">
             <div className="border-b border-rose-200/70 bg-rose-50/70 p-6 dark:border-rose-500/20 dark:bg-rose-500/10 sm:p-8">
               <div className="flex items-start gap-3">

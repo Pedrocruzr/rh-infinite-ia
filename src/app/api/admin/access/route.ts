@@ -76,7 +76,19 @@ export async function GET() {
 
     const supabase = createAdminClient();
 
-    const [authUsers, profilesRes, subsRes, plansRes, walletsRes, grantsRes] = await Promise.all([
+    const [
+      authUsers,
+      profilesRes,
+      subsRes,
+      plansRes,
+      walletsRes,
+      grantsRes,
+      usageEventsRes,
+      agentRunsRes,
+      assessmentsRes,
+      invitationsRes,
+      agentsRes,
+    ] = await Promise.all([
       listAllAuthUsers(supabase),
       supabase.from("profiles").select("id, email, full_name, company_name, app_role"),
       supabase
@@ -84,13 +96,39 @@ export async function GET() {
         .select("id, user_id, plan_id, status, current_period_start, current_period_end, created_at, updated_at")
         .order("created_at", { ascending: false }),
       supabase.from("plans").select("id, code, name, monthly_credits, price_cents, active"),
-      supabase.from("credit_wallets").select("user_id, balance"),
-      supabase.from("credit_grants").select("user_id, remaining_credits, expires_at"),
+      supabase.from("credit_wallets").select("user_id, balance, updated_at"),
+      supabase.from("credit_grants").select("user_id, total_credits, remaining_credits, expires_at, created_at"),
+      supabase
+        .from("usage_events")
+        .select("id, user_id, agent_id, event_type, credits_delta, metadata, created_at")
+        .order("created_at", { ascending: false })
+        .limit(1000),
+      supabase
+        .from("agent_runs")
+        .select("id, user_id, agent_id, status, input_summary, credits_consumed, created_at")
+        .order("created_at", { ascending: false })
+        .limit(1000),
+      supabase
+        .from("profile_assessments")
+        .select("id, recruiter_id, agent_slug, agent_name, candidate_name, report_status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(1000),
+      supabase
+        .from("assessment_invitations")
+        .select("id, recruiter_id, agent_slug, vaga, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(500),
+      supabase.from("agents").select("id, slug, name"),
     ]);
 
     const profilesById = new Map((profilesRes.data ?? []).map((p: any) => [p.id, p]));
     const plansById = new Map((plansRes.data ?? []).map((p: any) => [p.id, p]));
-    const walletsByUserId = new Map((walletsRes.data ?? []).map((w: any) => [w.user_id, Number(w.balance ?? 0)]));
+    const agentsById = new Map((agentsRes.data ?? []).map((a: any) => [a.id, a]));
+    const agentsBySlug = new Map((agentsRes.data ?? []).map((a: any) => [a.slug, a]));
+    const walletsByUserId = new Map<string, number>();
+    for (const w of walletsRes.data ?? []) {
+      walletsByUserId.set(w.user_id, Number(w.balance ?? 0));
+    }
 
     // Latest subscription per user
     const latestSubByUserId = new Map<string, any>();
@@ -100,15 +138,104 @@ export async function GET() {
       }
     }
 
-    // Effective non-expired remaining credits per user
+    // Credits granted (total and remaining non-expired) per user
     const nowMs = Date.now();
-    const grantCreditsByUserId = new Map<string, number>();
+    const grantRemainingByUserId = new Map<string, number>();
+    const grantTotalByUserId = new Map<string, number>();
     for (const grant of grantsRes.data ?? []) {
       const expMs = grant.expires_at ? new Date(grant.expires_at).getTime() : null;
       if (expMs && expMs <= nowMs) continue;
-      const prev = grantCreditsByUserId.get(grant.user_id) ?? 0;
-      grantCreditsByUserId.set(grant.user_id, prev + Number(grant.remaining_credits ?? 0));
+      grantRemainingByUserId.set(
+        grant.user_id,
+        (grantRemainingByUserId.get(grant.user_id) ?? 0) + Number(grant.remaining_credits ?? 0)
+      );
+      grantTotalByUserId.set(
+        grant.user_id,
+        (grantTotalByUserId.get(grant.user_id) ?? 0) + Number(grant.total_credits ?? 0)
+      );
     }
+
+    // Per-user usage aggregation
+    type AgentCounter = { slug: string; name: string; count: number };
+    const creditsUsedByUserId = new Map<string, number>();
+    const unlocksCountByUserId = new Map<string, number>();
+    const assessmentsGenByUserId = new Map<string, number>();
+    const assessmentsPendingByUserId = new Map<string, number>();
+    const agentRunsByUserId = new Map<string, number>();
+    const invitesByUserId = new Map<string, number>();
+    const lastActivityByUserId = new Map<string, string>();
+    const agentsMapByUserId = new Map<string, Map<string, AgentCounter>>();
+
+    function touchActivity(userId: string | null | undefined, iso?: string | null) {
+      if (!userId || !iso) return;
+      const existing = lastActivityByUserId.get(userId);
+      if (!existing || new Date(iso).getTime() > new Date(existing).getTime()) {
+        lastActivityByUserId.set(userId, iso);
+      }
+    }
+
+    function addAgentHit(userId: string | null | undefined, slug: string, name: string) {
+      if (!userId) return;
+      let userMap = agentsMapByUserId.get(userId);
+      if (!userMap) {
+        userMap = new Map<string, AgentCounter>();
+        agentsMapByUserId.set(userId, userMap);
+      }
+      const key = slug || name;
+      const curr = userMap.get(key);
+      if (curr) {
+        curr.count += 1;
+      } else {
+        userMap.set(key, { slug: slug || key, name: name || slug || "Agente", count: 1 });
+      }
+    }
+
+    for (const ev of usageEventsRes.data ?? []) {
+      const delta = Number(ev.credits_delta ?? 0);
+      if (delta < 0) {
+        creditsUsedByUserId.set(
+          ev.user_id,
+          (creditsUsedByUserId.get(ev.user_id) ?? 0) + Math.abs(delta)
+        );
+      }
+      if (ev.event_type === "report_unlock") {
+        unlocksCountByUserId.set(ev.user_id, (unlocksCountByUserId.get(ev.user_id) ?? 0) + 1);
+      }
+      touchActivity(ev.user_id, ev.created_at);
+    }
+
+    for (const run of agentRunsRes.data ?? []) {
+      agentRunsByUserId.set(run.user_id, (agentRunsByUserId.get(run.user_id) ?? 0) + 1);
+      const ag = run.agent_id ? agentsById.get(run.agent_id) : null;
+      addAgentHit(run.user_id, ag?.slug || "agente", ag?.name || "Agente IA");
+      touchActivity(run.user_id, run.created_at);
+    }
+
+    for (const a of assessmentsRes.data ?? []) {
+      const uid = a.recruiter_id;
+      if (!uid) continue;
+      if (a.report_status === "generated") {
+        assessmentsGenByUserId.set(uid, (assessmentsGenByUserId.get(uid) ?? 0) + 1);
+      } else {
+        assessmentsPendingByUserId.set(uid, (assessmentsPendingByUserId.get(uid) ?? 0) + 1);
+      }
+      const slug = a.agent_slug || "avaliacao";
+      const agName = a.agent_name || agentsBySlug.get(slug)?.name || slug;
+      addAgentHit(uid, slug, agName);
+      touchActivity(uid, a.created_at);
+    }
+
+    for (const inv of invitationsRes.data ?? []) {
+      const uid = inv.recruiter_id;
+      if (!uid) continue;
+      invitesByUserId.set(uid, (invitesByUserId.get(uid) ?? 0) + 1);
+      touchActivity(uid, inv.created_at);
+    }
+
+    const internalAdminEmails = new Set([
+      SUPER_ADMIN_EMAIL,
+      "suporte@stackercompany.com.br",
+    ]);
 
     const users = authUsers
       .map((u: any) => {
@@ -129,11 +256,39 @@ export async function GET() {
 
         const emailLower = String(u.email || "").toLowerCase();
         const isAdminAccount = emailLower === SUPER_ADMIN_EMAIL;
+        const isInternalAdmin = internalAdminEmails.has(emailLower);
         const isActive = isAdminAccount || isMainActive || isTrialActive || isCanceledStillValid;
 
-        const grantsSum = grantCreditsByUserId.get(u.id) ?? 0;
+        const hasWallet = walletsByUserId.has(u.id);
         const walletBal = walletsByUserId.get(u.id) ?? 0;
-        const credits = grantsSum > 0 ? grantsSum : walletBal;
+        const grantsRem = grantRemainingByUserId.get(u.id) ?? 0;
+        const creditsRemaining = hasWallet ? walletBal : grantsRem;
+        const creditsUsed = creditsUsedByUserId.get(u.id) ?? 0;
+        const grantsTotal = grantTotalByUserId.get(u.id) ?? 0;
+        const creditsTotal = Math.max(grantsTotal, creditsRemaining + creditsUsed);
+
+        const assessmentsGenerated = assessmentsGenByUserId.get(u.id) ?? 0;
+        const assessmentsPending = assessmentsPendingByUserId.get(u.id) ?? 0;
+        const agentRunsCount = agentRunsByUserId.get(u.id) ?? 0;
+        const invitationsCount = invitesByUserId.get(u.id) ?? 0;
+        const unlocksCount = unlocksCountByUserId.get(u.id) ?? 0;
+        const totalUsageCount =
+          assessmentsGenerated + assessmentsPending + agentRunsCount + invitationsCount;
+
+        const hasLoggedIn = Boolean(u.last_sign_in_at) || totalUsageCount > 0 || creditsUsed > 0;
+        const usageStage: "usando" | "logou" | "nao_logou" =
+          totalUsageCount > 0 || creditsUsed > 0
+            ? "usando"
+            : hasLoggedIn
+              ? "logou"
+              : "nao_logou";
+
+        touchActivity(u.id, u.last_sign_in_at);
+        const lastActivityAt = lastActivityByUserId.get(u.id) || u.last_sign_in_at || null;
+
+        const agentsUsed = Array.from(agentsMapByUserId.get(u.id)?.values() ?? []).sort(
+          (a, b) => b.count - a.count
+        );
 
         return {
           id: u.id,
@@ -146,14 +301,28 @@ export async function GET() {
           emailConfirmed: Boolean(u.email_confirmed_at),
           createdAt: u.created_at,
           lastSignInAt: u.last_sign_in_at || null,
+          lastActivityAt,
+          hasLoggedIn,
+          usageStage,
           isAdmin: isAdminAccount,
+          isInternalAdmin,
           subscriptionId: sub?.id || null,
           subscriptionStatus: sub?.status || "none",
           isActive,
           planCode: plan?.code || null,
           planName: plan ? getPlanLabel(plan.code, plan.name) : "Sem plano",
           currentPeriodEnd: sub?.current_period_end || null,
-          credits,
+          credits: creditsRemaining,
+          creditsRemaining,
+          creditsUsed,
+          creditsTotal,
+          assessmentsGenerated,
+          assessmentsPending,
+          agentRunsCount,
+          invitationsCount,
+          unlocksCount,
+          totalUsageCount,
+          agentsUsed,
         };
       })
       .sort((a, b) => {
@@ -161,6 +330,86 @@ export async function GET() {
         const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
         return dateB - dateA;
       });
+
+    const usersById = new Map(users.map((u) => [u.id, u]));
+
+    // Build unified Recent Activity Feed (last 30 real actions)
+    type ActivityItem = {
+      id: string;
+      userId: string;
+      userName: string;
+      userEmail: string;
+      isInternalAdmin: boolean;
+      type: "assessment" | "unlock" | "agent_run" | "invite";
+      label: string;
+      agentName: string;
+      detail: string;
+      creditsDelta: number;
+      createdAt: string;
+    };
+
+    const activityItems: ActivityItem[] = [];
+
+    for (const a of (assessmentsRes.data ?? []).slice(0, 40)) {
+      const u = a.recruiter_id ? usersById.get(a.recruiter_id) : null;
+      if (!u) continue;
+      activityItems.push({
+        id: `assess-${a.id}`,
+        userId: u.id,
+        userName: u.fullName,
+        userEmail: u.email,
+        isInternalAdmin: u.isInternalAdmin,
+        type: "assessment",
+        label: a.report_status === "generated" ? "Relatório gerado" : "Teste em andamento",
+        agentName: a.agent_name || a.agent_slug || "Agente",
+        detail: a.candidate_name ? `Candidato/Alvo: ${a.candidate_name}` : "",
+        creditsDelta: 0,
+        createdAt: a.created_at,
+      });
+    }
+
+    for (const ev of (usageEventsRes.data ?? []).slice(0, 40)) {
+      const u = usersById.get(ev.user_id);
+      if (!u) continue;
+      const slug = (ev.metadata as any)?.agent_slug || (ev.metadata as any)?.slug || "";
+      const ag = (ev.agent_id ? agentsById.get(ev.agent_id) : null) || (slug ? agentsBySlug.get(slug) : null);
+      activityItems.push({
+        id: `ev-${ev.id}`,
+        userId: u.id,
+        userName: u.fullName,
+        userEmail: u.email,
+        isInternalAdmin: u.isInternalAdmin,
+        type: ev.event_type === "report_unlock" ? "unlock" : "agent_run",
+        label: ev.event_type === "report_unlock" ? "Desbloqueou relatório" : "Executou agente",
+        agentName: ag?.name || slug || "Agente",
+        detail: (ev.metadata as any)?.plan_quota_included ? "Incluso na cota do Plano Completo" : "",
+        creditsDelta: Number(ev.credits_delta ?? 0),
+        createdAt: ev.created_at,
+      });
+    }
+
+    for (const inv of (invitationsRes.data ?? []).slice(0, 20)) {
+      const u = inv.recruiter_id ? usersById.get(inv.recruiter_id) : null;
+      if (!u) continue;
+      const ag = inv.agent_slug ? agentsBySlug.get(inv.agent_slug) : null;
+      activityItems.push({
+        id: `inv-${inv.id}`,
+        userId: u.id,
+        userName: u.fullName,
+        userEmail: u.email,
+        isInternalAdmin: u.isInternalAdmin,
+        type: "invite",
+        label: "Gerou link de avaliação",
+        agentName: ag?.name || inv.agent_slug || "Teste",
+        detail: inv.vaga ? `Vaga: ${inv.vaga}` : `Status: ${inv.status}`,
+        creditsDelta: 0,
+        createdAt: inv.created_at,
+      });
+    }
+
+    const recentActivity = activityItems
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 40);
 
     // Expose clean selectable plans
     const preferredOrder = ["start", "recrutamento_selecao", "perfil_comportamental", "recrutamento"];
@@ -175,11 +424,20 @@ export async function GET() {
         monthlyCredits: Number(p.monthly_credits ?? 0),
       }));
 
+    const clientUsers = users.filter((u) => !u.isInternalAdmin);
     const stats = {
       totalUsers: users.length,
       activeUsers: users.filter((u) => u.isActive).length,
       inactiveUsers: users.filter((u) => !u.isActive).length,
-      totalCredits: users.reduce((sum, u) => sum + Number(u.credits ?? 0), 0),
+      totalCredits: users.reduce((sum, u) => sum + Number(u.creditsRemaining ?? 0), 0),
+      // Client adoption metrics (excluding internal admins)
+      clientTotal: clientUsers.length,
+      clientLoggedIn: clientUsers.filter((u) => u.hasLoggedIn).length,
+      clientNeverLoggedIn: clientUsers.filter((u) => !u.hasLoggedIn).length,
+      clientActivelyUsing: clientUsers.filter((u) => u.usageStage === "usando").length,
+      clientCreditsUsed: clientUsers.reduce((sum, u) => sum + Number(u.creditsUsed ?? 0), 0),
+      clientCreditsRemaining: clientUsers.reduce((sum, u) => sum + Number(u.creditsRemaining ?? 0), 0),
+      clientAssessmentsGenerated: clientUsers.reduce((sum, u) => sum + Number(u.assessmentsGenerated ?? 0), 0),
     };
 
     return NextResponse.json({
@@ -187,6 +445,7 @@ export async function GET() {
       users,
       plans: activePlans,
       stats,
+      recentActivity,
     });
   } catch (error) {
     console.error("ADMIN_ACCESS_GET_ERROR:", error);
